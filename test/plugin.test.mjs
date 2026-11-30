@@ -12,7 +12,9 @@ const plugin = await import("../plugin.js");
 const { meta, native, protocols } = plugin;
 
 const BASE = "https://api.minimax.io";
-const VIDEO = ["MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max"];
+const VIDEO = ["MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max", "MiniMax-H3-Max-Turbo", "MiniMax-H3-MG", "MiniMax-H3-NC"];
+// The models that render 480P or 768P.
+const FAST = VIDEO.filter((model) => model !== "MiniMax-H3" && model !== "MiniMax-H3-MG");
 
 function driver(intent, extra) {
   return Object.assign(
@@ -310,19 +312,80 @@ function video(model, value) {
 
 test("each H3 video model has its own resolutions and price profile", () => {
   const profile = (model) => meta.usageProfiles.find((p) => p.models.includes(model));
-  assert.deepEqual(profile("MiniMax-H3").schema.resolution.enum, ["768P", "2K"]);
-  for (const model of VIDEO.slice(1)) assert.deepEqual(profile(model).schema.resolution.enum, ["480P", "768P"]);
+  assert.deepEqual(profile("MiniMax-H3").schema.resolution.enum, ["480P", "768P", "2K"]);
+  assert.deepEqual(profile("MiniMax-H3-MG").schema.resolution.enum, ["768P", "2K"]);
+  for (const model of FAST) assert.deepEqual(profile(model).schema.resolution.enum, ["480P", "768P"]);
   assert.deepEqual(meta.usageSchema.resolution.enum, ["480P", "768P", "2K"]);
-  for (const model of VIDEO.slice(1)) {
+  for (const model of FAST) {
     const intent = video(model, { prompt: "A fox", seconds: 6, size: "480P" });
     const request = plugin.buildSubmitRequest(driver(intent));
     assert.equal(request.url, BASE + "/v2/video_generation");
     assert.deepEqual(request.body, { model: model, content: [{ type: "text", text: "A fox" }], resolution: "480P", duration: 6, ratio: "16:9" });
-    assert.deepEqual(plugin.extractUsage(driver(intent)), { seconds: 6, resolution: "480P", input_images: 0, billable_input_images: 0, input_video_seconds: 0 });
+    const reserved = { seconds: 6, resolution: "480P", input_images: 0, billable_input_images: 0, input_video_seconds: 0 };
+    if (model === "MiniMax-H3-Max-Turbo") reserved.video_mode = "standard";
+    assert.deepEqual(plugin.extractUsage(driver(intent)), reserved);
     assert.equal(plugin.buildSubmitRequest(driver(video(model, { prompt: "x" }))).body.resolution, "768P");
     assert.throws(() => video(model, { prompt: "x", size: "2K" }), /resolution must be 480P or 768P/);
   }
-  assert.throws(() => video("MiniMax-H3", { prompt: "x", size: "480P" }), /resolution must be 768P or 2K/);
+  assert.throws(() => video("MiniMax-H3", { prompt: "x", size: "1080P" }), /resolution must be 480P or 768P or 2K/);
+});
+
+test("MiniMax-H3 takes 480P; H3-MG renders 768P or 2K", () => {
+  const intent = video("MiniMax-H3", { prompt: "A fox", seconds: 6, size: "480P" });
+  assert.equal(plugin.buildSubmitRequest(driver(intent)).body.resolution, "480P");
+  assert.deepEqual(plugin.extractUsage(driver(intent)), { seconds: 6, resolution: "480P", input_images: 0, billable_input_images: 0, input_video_seconds: 0 });
+  assert.throws(() => video("MiniMax-H3-MG", { prompt: "x", size: "480P" }), /MiniMax-H3-MG resolution must be 768P or 2K/);
+  const mg = video("MiniMax-H3-MG", { prompt: "A fox", seconds: 4, size: "2K" });
+  assert.deepEqual(plugin.buildSubmitRequest(driver(mg)).body, { model: "MiniMax-H3-MG", content: [{ type: "text", text: "A fox" }], resolution: "2K", duration: 4, ratio: "16:9" });
+  assert.deepEqual(plugin.extractUsage(driver(mg)), { seconds: 4, resolution: "2K", input_images: 0, billable_input_images: 0, input_video_seconds: 0, video_mode: "standard" });
+  assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-MG", { prompt: "x" }))).body.resolution, "768P");
+});
+
+test("H3-Max-Turbo and H3-MG report the task type their price depends on", () => {
+  const refs = (count) => [{ type: "text", text: "x" }].concat(Array.from({ length: count }, (_, i) => ({ type: "image_url", image_url: { url: "https://img.example/" + i + ".png" }, role: "reference_image" })));
+  const usage = (model, content) => plugin.extractUsage(driver(native.createH3Task(jsonCtx({ model: model, content: content, duration: 5, resolution: "768P" }))));
+  const frame = [{ type: "text", text: "x" }, { type: "image_url", image_url: { url: "https://img.example/f.png" }, role: "first_frame" }];
+  const withVideo = [{ type: "text", text: "x" }, { type: "video_url", video_url: { url: "https://v.example/a.mp4" }, role: "reference_video" }];
+  const withAudio = [{ type: "text", text: "x" }, { type: "audio_url", audio_url: { url: "https://v.example/a.mp3" }, role: "reference_audio" }];
+  // Text and frame images are the standard task; the first 2 images are free on Max-Turbo.
+  assert.deepEqual(usage("MiniMax-H3-Max-Turbo", frame), { seconds: 5, resolution: "768P", input_images: 1, billable_input_images: 0, input_video_seconds: 0, video_mode: "standard" });
+  assert.deepEqual(usage("MiniMax-H3-Max-Turbo", refs(9)), { seconds: 5, resolution: "768P", input_images: 9, billable_input_images: 7, input_video_seconds: 0, video_mode: "reference" });
+  assert.deepEqual(usage("MiniMax-H3-Max-Turbo", withVideo), { seconds: 5, resolution: "768P", input_images: 0, billable_input_images: 0, input_video_seconds: 15, video_mode: "reference" });
+  assert.equal(usage("MiniMax-H3-Max-Turbo", withAudio).video_mode, "reference");
+  // H3-MG charges no input image.
+  assert.deepEqual(usage("MiniMax-H3-MG", refs(9)), { seconds: 5, resolution: "768P", input_images: 9, billable_input_images: 0, input_video_seconds: 0, video_mode: "reference" });
+  assert.equal(usage("MiniMax-H3-MG", frame).video_mode, "standard");
+  // The other models have one price per resolution and report no task type.
+  for (const model of ["MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max", "MiniMax-H3-NC"]) assert.equal(usage(model, withVideo).video_mode, undefined, model);
+  // Settlement leaves the reserved task type in place and recounts the charged images.
+  const done = { task: { status: "succeeded", resolution: "768P", usage: { output_seconds: 5, input_image_count: 9, input_seconds: 0 } } };
+  assert.deepEqual(plugin.extractUsageOnComplete({ model: "MiniMax-H3-Max-Turbo", upstreamModel: "MiniMax-H3-Max-Turbo" }, {}, done), { resolution: "768P", seconds: 5, input_images: 9, input_video_seconds: 0, billable_input_images: 7 });
+  assert.equal(plugin.extractUsageOnComplete({ model: "MiniMax-H3-MG", upstreamModel: "MiniMax-H3-MG" }, {}, done).billable_input_images, 0);
+  // The profiles declare the field with both values in their examples.
+  for (const model of ["MiniMax-H3-Max-Turbo", "MiniMax-H3-MG"]) {
+    const profile = meta.usageProfiles.find((p) => p.models.includes(model));
+    assert.deepEqual(profile.models, [model]);
+    assert.deepEqual(profile.schema.video_mode.enum, ["standard", "reference"]);
+    assert.deepEqual([...new Set(profile.examples.map((e) => e.facts.video_mode))].sort(), ["reference", "standard"]);
+  }
+  // A listed client model decides, so an alias follows the upstream model.
+  const alias = protocols.openai_video.decodeRequest(jsonCtx({ prompt: "x" }, { model: "fast-video", upstreamModel: "MiniMax-H3-Max-Turbo" }));
+  assert.equal(plugin.extractUsage(driver(alias, { model: "fast-video", upstreamModel: "MiniMax-H3-Max-Turbo" })).video_mode, "standard");
+  const mapped = video("MiniMax-H3-Lite", { prompt: "x" });
+  assert.equal(plugin.extractUsage(driver(mapped, { model: "MiniMax-H3-Lite", upstreamModel: "MiniMax-H3-MG" })).video_mode, undefined);
+});
+
+test("H3-Max-Turbo follows H3-Max's rules; H3-NC follows H3-Lite's", () => {
+  assert.throws(() => video("MiniMax-H3-Max-Turbo", { prompt: "x", seconds: 4 }), /MiniMax-H3-Max-Turbo duration must be an integer between 5 and 15/);
+  const intent = video("MiniMax-H3-Max-Turbo", { prompt: "x", seconds: 5, metadata: { extra: { prompt_expansion_mode: "disabled" } } });
+  assert.deepEqual(plugin.buildSubmitRequest(driver(intent)).body.extra, { prompt_expansion_mode: "disabled" });
+  assert.throws(() => video("MiniMax-H3-NC", { prompt: "x", metadata: { extra: { prompt_expansion_mode: "quality" } } }), /MiniMax-H3-Max and MiniMax-H3-Max-Turbo only/);
+  assert.doesNotThrow(() => video("MiniMax-H3-NC", { prompt: "x", seconds: 4 }));
+  assert.doesNotThrow(() => video("MiniMax-H3-MG", { prompt: "x", seconds: 4 }));
+  const refs = { prompt: "x", metadata: { reference_audio: "https://a/a.mp3" } };
+  assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-NC", refs))).body.ratio, "16:9");
+  assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-MG", refs))).body.ratio, "adaptive");
+  assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-Max-Turbo", refs))).body.ratio, "adaptive");
 });
 
 test("H3-Max starts at 5 seconds and takes extra options", () => {
@@ -332,7 +395,7 @@ test("H3-Max starts at 5 seconds and takes extra options", () => {
   assert.deepEqual(plugin.buildSubmitRequest(driver(intent)).body.extra, { prompt_expansion_mode: "quality" });
   assert.throws(() => video("MiniMax-H3-Max", { prompt: "x", metadata: { extra: { prompt_expansion_mode: "balance" } } }), /prompt_expansion_mode/);
   assert.throws(() => video("MiniMax-H3-Max", { prompt: "x", metadata: { extra: { seed: 1 } } }), /extra.seed/);
-  assert.throws(() => video("MiniMax-H3", { prompt: "x", metadata: { extra: { prompt_expansion_mode: "quality" } } }), /MiniMax-H3-Max only/);
+  assert.throws(() => video("MiniMax-H3", { prompt: "x", metadata: { extra: { prompt_expansion_mode: "quality" } } }), /MiniMax-H3-Max and MiniMax-H3-Max-Turbo only/);
   assert.throws(() => native.createH3Task(jsonCtx({ model: "MiniMax-H3-Max", content: [{ type: "text", text: "x" }], duration: 4 })), /between 5 and 15/);
 });
 
@@ -354,7 +417,8 @@ test("completion settles on resolutions the model renders", () => {
   const done = (resolution, seconds) => ({ task: { status: "succeeded", resolution: resolution, usage: { output_seconds: seconds } } });
   const settle = (model, body) => plugin.extractUsageOnComplete({ model: model, upstreamModel: model }, {}, body);
   assert.deepEqual(settle("MiniMax-H3-Highspeed", done("480P", 6)), { resolution: "480P", seconds: 6 });
-  assert.deepEqual(settle("MiniMax-H3", done("480P", 6)), { seconds: 6 });
+  assert.deepEqual(settle("MiniMax-H3", done("480P", 6)), { resolution: "480P", seconds: 6 });
+  assert.deepEqual(settle("MiniMax-H3-MG", done("480P", 6)), { seconds: 6 });
   assert.deepEqual(settle("MiniMax-H3-Max", done("768P", 4)), { resolution: "768P" });
 });
 

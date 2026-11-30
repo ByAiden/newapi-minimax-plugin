@@ -141,6 +141,22 @@ add("relay channel needs the relay's address", "checkKey", [{ baseUrl: "https://
 // billable_input_images
 const max9 = p.native.createH3Task(json({ model: "MiniMax-H3-Max", content: [{ type: "text", text: "x" }].concat(Array.from({ length: 9 }, (_, i) => ({ type: "image_url", image_url: { url: "https://img.example/" + i + ".png" }, role: "reference_image" }))), duration: 5, resolution: "768P" }));
 add("H3-Max charges images beyond the first 2", "extractUsage", [drv(max9)]);
+const refs9 = [{ type: "text", text: "x" }].concat(Array.from({ length: 9 }, (_, i) => ({ type: "image_url", image_url: { url: "https://img.example/" + i + ".png" }, role: "reference_image" })));
+const turbo = p.native.createH3Task(json({ model: "MiniMax-H3-Max-Turbo", content: [{ type: "text", text: "x" }], duration: 5, resolution: "480P", ratio: "16:9", extra: { prompt_expansion_mode: "quality" } }));
+add("H3-Max-Turbo request keeps extra", "buildSubmitRequest", [drv(turbo)]);
+add("H3-Max-Turbo text to video is the standard task", "extractUsage", [drv(turbo)]);
+const turbo9 = p.native.createH3Task(json({ model: "MiniMax-H3-Max-Turbo", content: refs9, duration: 5, resolution: "768P" }));
+add("H3-Max-Turbo reference to video charges images beyond the first 2", "extractUsage", [drv(turbo9)]);
+const mg9 = p.native.createH3Task(json({ model: "MiniMax-H3-MG", content: refs9, duration: 4, resolution: "2K" }));
+add("H3-MG request", "buildSubmitRequest", [drv(mg9)]);
+add("H3-MG reference to video charges no image", "extractUsage", [drv(mg9)]);
+add("H3-MG settles on usage and keeps the task type", "extractUsageOnComplete", [qctx({ model: "MiniMax-H3-MG", upstreamModel: "MiniMax-H3-MG" }), { status: "SUCCESS" }, { task: { id: "mm1", status: "succeeded", resolution: "2K", task_type: "generation", usage: { output_seconds: 4, input_image_count: 9, input_seconds: 0 } } }]);
+const nc = p.native.createH3Task(json({ model: "MiniMax-H3-NC", content: [{ type: "text", text: "x" }, { type: "video_url", video_url: { url: "https://v.example/a.mp4" }, role: "reference_video" }], duration: 4, resolution: "480P", ratio: "16:9" }));
+add("H3-NC reference video reserves the input limit", "extractUsage", [drv(nc)]);
+const h3low = { requestBody: { prompt: "A fox in snow", seconds: 4, duration: 4, size: "480P", model: "MiniMax-H3" }, action: "text_to_video", model: "MiniMax-H3" };
+add("MiniMax-H3 at 480P", "buildSubmitRequest", [drv(h3low)]);
+add("MiniMax-H3 reserves 480P", "extractUsage", [drv(h3low)]);
+addError("H3-MG refuses 480P", "extractUsage", [drv({ requestBody: { prompt: "x", size: "480P", model: "MiniMax-H3-MG" }, action: "text_to_video", model: "MiniMax-H3-MG" })]);
 add("settlement recomputes the billable images", "extractUsageOnComplete", [qctx(), { status: "SUCCESS" }, { task: { status: "succeeded", resolution: "768P", usage: { output_seconds: 6, input_image_count: 8, input_seconds: 0 } } }]);
 
 writeFileSync(repo + "/test/golden.json", JSON.stringify({ cases }, null, 2) + "\n");

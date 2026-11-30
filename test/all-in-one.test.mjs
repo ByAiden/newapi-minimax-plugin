@@ -326,7 +326,7 @@ test("cancel or delete names the gateway task and costs nothing", () => {
   const cir = native.cancelTask({ params: { task_id: "t" }, body: { kind: "json", value: { model: "MiniMax-H3-Context-IR" } } });
   assert.deepEqual(plugin.extractUsage(driver(cir)), { context_ir_input_tokens: 0, context_ir_output_tokens: 0 });
   const lite = native.cancelTask({ params: { task_id: "t" }, body: { kind: "json", value: { model: "MiniMax-H3-Lite" } } });
-  assert.equal(plugin.extractUsage(driver(lite)).resolution, "480P");
+  assert.equal(plugin.extractUsage(driver(lite)).resolution, "768P");
   assert.throws(() => native.cancelTask({ params: { task_id: "t" }, body: { kind: "json", value: { model: "MiniMax-H3-Image" } } }), /no task to cancel/);
   assert.throws(() => native.cancelTask({ params: { task_id: "t" }, body: { kind: "json", value: { force: true } } }), /force is not supported/);
   assert.throws(() => plugin.buildSubmitRequest(driver(intent)), /not found/);

@@ -13,7 +13,7 @@ Serves the MiniMax API from ONE new-api channel with one MiniMax API key:
 - Text: OpenAI Chat Completions, OpenAI Responses and Anthropic Messages, passed through unchanged, streaming included.
 - Speech: OpenAI speech (`/v1/audio/speech`), answered with the audio file or OpenAI speech events.
 - Transcription: OpenAI transcriptions (`/v1/audio/transcriptions`).
-- Video: `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite` and `MiniMax-H3-Max` through OpenAI videos, Responses and MiniMax's own `/v2` endpoints, plus H3-Context-IR (an enhanced video prompt), video regeneration (768P to 2K) and task cancel or delete.
+- Video: `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite`, `MiniMax-H3-Max` and, on the international site, `MiniMax-H3-Max-Turbo`, `MiniMax-H3-MG` and `MiniMax-H3-NC` through OpenAI videos, Responses and MiniMax's own `/v2` endpoints, plus H3-Context-IR (an enhanced video prompt), video regeneration (768P to 2K) and task cancel or delete.
 - Images: `MiniMax-H3-Image` and `MiniMax-H3-Image-Highspeed` generation and editing, and H3-Image-Context-IR (prompt enhancement on its own).
 - Music: `music-3.0`, `music-2.6` and `music-cover`.
 
@@ -66,7 +66,7 @@ Model names go out as the channel maps them; nothing is rewritten. Video (OpenAI
 | Text | `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M2.7`, `MiniMax-M2.7-highspeed`, `MiniMax-M2.5`, `MiniMax-M2.5-highspeed`, `MiniMax-M2.1`, `MiniMax-M2.1-highspeed`, `MiniMax-M2`, and any other text model added to the channel by name |
 | Speech | `speech-2.8-hd`, `speech-2.8-turbo`, `speech-2.6-hd`, `speech-2.6-turbo`, `speech-02-hd`, `speech-02-turbo` |
 | Transcription | `asr-1.0` |
-| Video | `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite`, `MiniMax-H3-Max` |
+| Video | `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite`, `MiniMax-H3-Max`; international site only: `MiniMax-H3-Max-Turbo`, `MiniMax-H3-MG`, `MiniMax-H3-NC` |
 | Video prompt | `MiniMax-H3-Context-IR` (runs on MiniMax-H3) |
 | Video regeneration | `MiniMax-H3-Regeneration` (runs on MiniMax-H3) |
 | Images | `MiniMax-H3-Image`, `MiniMax-H3-Image-Highspeed` |
@@ -102,7 +102,7 @@ Transcription: multipart `file` (wav, mp3, flac, m4a, aac, opus, ogg; up to 500 
 
 ### Video
 
-OpenAI fields for `/v1/videos`: `prompt`, `seconds`, `size` or `resolution` (`480P`, `768P`, `2K` as the model renders), `ratio`, `input_reference` (URL, data URL or multipart upload, the first frame), and `metadata` with `first_frame_image`, `last_frame_image`, `reference_video`, `reference_audio`, `content` (MiniMax's whole content array), `aigc_watermark` and, on `MiniMax-H3-Max`, `extra.prompt_expansion_mode` (`disabled`, `balanced` or `quality`). `/v2/video_generation` takes MiniMax's own body.
+OpenAI fields for `/v1/videos`: `prompt`, `seconds`, `size` or `resolution` (`480P`, `768P`, `2K` as the model renders), `ratio`, `input_reference` (URL, data URL or multipart upload, the first frame), and `metadata` with `first_frame_image`, `last_frame_image`, `reference_video`, `reference_audio`, `content` (MiniMax's whole content array), `aigc_watermark` and, on `MiniMax-H3-Max` and `MiniMax-H3-Max-Turbo`, `extra.prompt_expansion_mode` (`disabled`, `balanced` or `quality`). `/v2/video_generation` takes MiniMax's own body.
 
 H3-Context-IR (`POST /v2/h3_context_ir`): MiniMax's body (`content`, `duration` 4 to 15, `ratio`); `model` is `MiniMax-H3-Context-IR` or MiniMax's `MiniMax-H3`. It returns a task id; the query reply holds the enhanced prompt in `task.content.prompt`. A text-only request without `ratio` gets `16:9`.
 
@@ -152,7 +152,18 @@ Video, Context-IR, regeneration, images and music are billed as tasks from these
 | `MiniMax-H3-Image-Highspeed` | `tier("base", u("image_input_text_tokens") * 15 / 1000000 + u("image_input_image_tokens") * 20 / 1000000 + u("image_output_tokens") * 50 / 1000000)` |
 | `music-3.0`, `music-2.6`, `music-cover` | `tier("base", u("music_tracks") * 1)` |
 
-- Video: `seconds` and `resolution` of the output, `billable_input_images` (the input images MiniMax charges: those beyond the first 5, beyond the first 2 on `MiniMax-H3-Max`; the plugin works it out from the upstream model's allowance at submit and again from the image count MiniMax reports), `input_video_seconds` (held at 15 seconds until MiniMax reports the length). A request without a duration counts 5 seconds, or 15 on MiniMax's own path; without a resolution, `768P`, or the model's dearest on MiniMax's own path.
+The international site (`https://api.minimax.io`) also serves three more H3 video models and `MiniMax-H3` at `480P`; MiniMax's China site does not list them, so their prices exist in USD only. These expressions use the international site's USD list prices as they are (November 2026):
+
+| Model | Expression (USD list prices, international site) |
+| --- | --- |
+| `MiniMax-H3` with `480P` | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.13 + u("input_video_seconds") * 0.13 + u("billable_input_images") * 0.04) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.08 + u("billable_input_images") * 0.04) : tier("480P", u("seconds") * 0.038 + u("input_video_seconds") * 0.038 + u("billable_input_images") * 0.04)` |
+| `MiniMax-H3-Max-Turbo` | `u("video_mode") == "reference" && u("resolution") == "768P" ? tier("768P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" ? tier("480P reference", u("seconds") * 0.05 + u("input_video_seconds") * 0.04 + u("billable_input_images") * 0.06) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.04 + u("billable_input_images") * 0.06) : tier("480P", u("seconds") * 0.025 + u("billable_input_images") * 0.06)` |
+| `MiniMax-H3-MG` | `u("video_mode") == "reference" && u("resolution") == "2K" ? tier("2K reference", u("seconds") * 0.12 + u("input_video_seconds") * 0.12) : u("video_mode") == "reference" ? tier("768P reference", u("seconds") * 0.06 + u("input_video_seconds") * 0.06) : u("resolution") == "2K" ? tier("2K", u("seconds") * 0.1) : tier("768P", u("seconds") * 0.04)` |
+| `MiniMax-H3-NC` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.03 + u("input_video_seconds") * 0.03 + u("billable_input_images") * 0.015) : tier("480P", u("seconds") * 0.022 + u("input_video_seconds") * 0.022 + u("billable_input_images") * 0.011)` |
+
+`MiniMax-H3-Max-Turbo` and `MiniMax-H3-MG` cost more for reference to video than for text or image to video, so they report `video_mode` (`standard` or `reference`). The `MiniMax-H3` row is the international price list for all three resolutions; on a China site channel keep the CNY expression above, since `480P` is refused there. Do not mix the two tables on one channel: a model's price follows the site its channel points to.
+
+- Video: `seconds` and `resolution` of the output, `billable_input_images` (the input images MiniMax charges: those beyond the first 5, beyond the first 2 on `MiniMax-H3-Max` and `MiniMax-H3-Max-Turbo`, none on `MiniMax-H3-MG`; the plugin works it out from the upstream model's allowance at submit and again from the image count MiniMax reports), `input_video_seconds` (held at 15 seconds until MiniMax reports the length). A request without a duration counts 5 seconds, or 15 on MiniMax's own path; without a resolution, `768P`, or the model's dearest on MiniMax's own path.
 - `input_images` (every input image) is still reported, so 2.0 expressions with `max(u("input_images") - 5, 0)` keep billing the same amounts; model pages show those as raw expressions, the `billable_input_images` form above as a price table. Saving the new form needs plugin 2.1.0, whose usage schema declares the field. new-api's built-in `hailuo` plugin also declares `MiniMax-H3` without that field, and a model-level price must suit every plugin of the model: save the `MiniMax-H3` expression as this plugin's own price for the model (the per-plugin price in the model's pricing settings; option `billing_setting.plugin_billing_expr`, key `byaiden_minimax::MiniMax-H3`), or keep the 2.0 form as its model-level price. The other models are declared by this plugin only.
 - Context-IR: `context_ir_input_tokens` and `context_ir_output_tokens`, held at 16,384 plus 16,384 per media item and 16,384 output tokens until MiniMax reports them (a short text prompt used about 5,700 and 3,400).
 - Regeneration: the 2K output `seconds` plus the source task's input images (`billable_input_images`, beyond the first 5) and input video, which MiniMax bills again; held at the source task's figures, or 15 seconds when they are unknown.
@@ -199,7 +210,7 @@ new-api's New API channel type does not carry speech or transcription requests (
 
 ## Limits
 
-- `MiniMax-H3` makes 4 to 15 seconds at `768P` or `2K`; `MiniMax-H3-Highspeed` and `MiniMax-H3-Lite` 4 to 15 seconds and `MiniMax-H3-Max` 5 to 15 seconds, at `480P` or `768P`. Every H3 video model takes up to 9 images, 3 reference videos and 3 reference audio clips, and a request uses either frame images or reference media. `MiniMax-H3-Lite` has no adaptive ratio with reference media, so such requests default to `16:9`, as text-only requests do. `prompt` and `ratio` must be strings.
+- `MiniMax-H3` makes 4 to 15 seconds at `768P` or `2K` (and `480P` on the international site); `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite` and `MiniMax-H3-NC` 4 to 15 seconds and `MiniMax-H3-Max` and `MiniMax-H3-Max-Turbo` 5 to 15 seconds, at `480P` or `768P`; `MiniMax-H3-MG` 4 to 15 seconds at `768P` or `2K`. `MiniMax-H3-Max-Turbo`, `MiniMax-H3-MG`, `MiniMax-H3-NC` and `MiniMax-H3` at `480P` need a channel on the international site; the China site answers them with its own error. Every H3 video model takes up to 9 images, 3 reference videos and 3 reference audio clips, and a request uses either frame images or reference media. `MiniMax-H3-Lite` and `MiniMax-H3-NC` have no adaptive ratio with reference media, so such requests default to `16:9`, as text-only requests do. `prompt` and `ratio` must be strings.
 - An image request makes 1 to 10 images. A `WIDTHxHEIGHT` size covers 655,360 to 20,000,000 pixels with a ratio from 1:3 to 3:1 and cannot be combined with `aspect_ratio` or `area`. Image edits always use prompt enhancement, so `disable_prompt_enhanced` works on text to image only, with a fixed size or `aspect_ratio`. Masks, transparent backgrounds, seeds and streamed image replies are not supported.
 - Not served: WebSocket speech (no WebSocket relay for it), asynchronous long-text speech (its result is an archive in MiniMax's file storage), voice cloning, voice design and voice management (account management rather than generation), file management, lyrics generation and cover preprocessing, video agent templates, and MiniMax's task list (it would show every task of the MiniMax account). Use MiniMax directly for them.
 - `callback_url` is refused on every endpoint; poll the task instead.

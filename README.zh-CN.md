@@ -11,7 +11,7 @@ locale: zh-CN
 - 文本：OpenAI Chat Completions、OpenAI Responses 和 Anthropic Messages，原样透传，支持流式。
 - 语音合成：OpenAI 语音接口（`/v1/audio/speech`），返回音频文件或 OpenAI 语音事件流。
 - 语音识别：OpenAI 转写接口（`/v1/audio/transcriptions`）。
-- 视频：`MiniMax-H3`、`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite`、`MiniMax-H3-Max`，可走 OpenAI 视频接口、Responses 和 MiniMax 原生 `/v2` 接口；另有 H3-Context-IR（视频提示词增强）、视频重生成（768P 升 2K）以及任务取消和删除。
+- 视频：`MiniMax-H3`、`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite`、`MiniMax-H3-Max`，以及国际站的 `MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC`，可走 OpenAI 视频接口、Responses 和 MiniMax 原生 `/v2` 接口；另有 H3-Context-IR（视频提示词增强）、视频重生成（768P 升 2K）以及任务取消和删除。
 - 图片：`MiniMax-H3-Image`、`MiniMax-H3-Image-Highspeed` 的生成和编辑，以及单独的 H3-Image-Context-IR（提示词增强）。
 - 音乐：`music-3.0`、`music-2.6`、`music-cover`。
 
@@ -64,7 +64,7 @@ locale: zh-CN
 | 文本 | `MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7`、`MiniMax-M2.7-highspeed`、`MiniMax-M2.5`、`MiniMax-M2.5-highspeed`、`MiniMax-M2.1`、`MiniMax-M2.1-highspeed`、`MiniMax-M2`，以及按名称加到渠道里的其他文本模型 |
 | 语音合成 | `speech-2.8-hd`、`speech-2.8-turbo`、`speech-2.6-hd`、`speech-2.6-turbo`、`speech-02-hd`、`speech-02-turbo` |
 | 语音识别 | `asr-1.0` |
-| 视频 | `MiniMax-H3`、`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite`、`MiniMax-H3-Max` |
+| 视频 | `MiniMax-H3`、`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite`、`MiniMax-H3-Max`；仅国际站：`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` |
 | 视频提示词 | `MiniMax-H3-Context-IR`（在 MiniMax-H3 上运行） |
 | 视频重生成 | `MiniMax-H3-Regeneration`（在 MiniMax-H3 上运行） |
 | 图片 | `MiniMax-H3-Image`、`MiniMax-H3-Image-Highspeed` |
@@ -100,7 +100,7 @@ locale: zh-CN
 
 ### 视频
 
-`/v1/videos` 的 OpenAI 字段：`prompt`、`seconds`、`size` 或 `resolution`（按模型支持 `480P`、`768P`、`2K`）、`ratio`、`input_reference`（URL、data URL 或 multipart 上传，作首帧），以及 `metadata` 里的 `first_frame_image`、`last_frame_image`、`reference_video`、`reference_audio`、`content`（MiniMax 完整的 content 数组）、`aigc_watermark`，`MiniMax-H3-Max` 还可用 `extra.prompt_expansion_mode`（`disabled`、`balanced` 或 `quality`）。`/v2/video_generation` 使用 MiniMax 原生请求体。
+`/v1/videos` 的 OpenAI 字段：`prompt`、`seconds`、`size` 或 `resolution`（按模型支持 `480P`、`768P`、`2K`）、`ratio`、`input_reference`（URL、data URL 或 multipart 上传，作首帧），以及 `metadata` 里的 `first_frame_image`、`last_frame_image`、`reference_video`、`reference_audio`、`content`（MiniMax 完整的 content 数组）、`aigc_watermark`，`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 还可用 `extra.prompt_expansion_mode`（`disabled`、`balanced` 或 `quality`）。`/v2/video_generation` 使用 MiniMax 原生请求体。
 
 H3-Context-IR（`POST /v2/h3_context_ir`）：MiniMax 原生请求体（`content`、`duration` 4 到 15、`ratio`）；`model` 填 `MiniMax-H3-Context-IR` 或 MiniMax 的 `MiniMax-H3`。返回任务 ID，查询结果的 `task.content.prompt` 是增强后的提示词。纯文字请求没写 `ratio` 时使用 `16:9`。
 
@@ -150,7 +150,18 @@ MiniMax 语音合成标价为每万字符 3.5 元（hd）和 2 元（turbo），
 | `MiniMax-H3-Image-Highspeed` | `tier("base", u("image_input_text_tokens") * 15 / 1000000 + u("image_input_image_tokens") * 20 / 1000000 + u("image_output_tokens") * 50 / 1000000)` |
 | `music-3.0`、`music-2.6`、`music-cover` | `tier("base", u("music_tracks") * 1)` |
 
-- 视频：成片的 `seconds` 和 `resolution`，`billable_input_images`（MiniMax 收费的输入图片数：前 5 张之外，`MiniMax-H3-Max` 为前 2 张之外；插件按上游模型的免费额度计算，提交时算一次，结算时再按 MiniMax 报告的图片数算一次），`input_video_seconds`（MiniMax 报告实际时长前按 15 秒预扣）。请求没写时长按 5 秒计算（原生路径按 15 秒）；没写分辨率按 `768P`（原生路径按该模型最贵的一档）。
+国际站（`https://api.minimax.io`）另外提供三个 H3 视频模型，以及 `MiniMax-H3` 的 `480P`；MiniMax 国内站没有上架，所以它们只有美元价。下表直接使用国际站的美元标价（2026 年 11 月）：
+
+| 模型 | 表达式（国际站美元标价） |
+| --- | --- |
+| `MiniMax-H3`（含 `480P`） | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.13 + u("input_video_seconds") * 0.13 + u("billable_input_images") * 0.04) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.08 + u("billable_input_images") * 0.04) : tier("480P", u("seconds") * 0.038 + u("input_video_seconds") * 0.038 + u("billable_input_images") * 0.04)` |
+| `MiniMax-H3-Max-Turbo` | `u("video_mode") == "reference" && u("resolution") == "768P" ? tier("768P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" ? tier("480P reference", u("seconds") * 0.05 + u("input_video_seconds") * 0.04 + u("billable_input_images") * 0.06) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.04 + u("billable_input_images") * 0.06) : tier("480P", u("seconds") * 0.025 + u("billable_input_images") * 0.06)` |
+| `MiniMax-H3-MG` | `u("video_mode") == "reference" && u("resolution") == "2K" ? tier("2K reference", u("seconds") * 0.12 + u("input_video_seconds") * 0.12) : u("video_mode") == "reference" ? tier("768P reference", u("seconds") * 0.06 + u("input_video_seconds") * 0.06) : u("resolution") == "2K" ? tier("2K", u("seconds") * 0.1) : tier("768P", u("seconds") * 0.04)` |
+| `MiniMax-H3-NC` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.03 + u("input_video_seconds") * 0.03 + u("billable_input_images") * 0.015) : tier("480P", u("seconds") * 0.022 + u("input_video_seconds") * 0.022 + u("billable_input_images") * 0.011)` |
+
+`MiniMax-H3-Max-Turbo` 和 `MiniMax-H3-MG` 的参考生视频比文生、图生视频贵，因此会上报 `video_mode`（`standard` 或 `reference`）。`MiniMax-H3` 这一行是国际站三档分辨率的价格；国内站渠道请继续用上面的人民币表达式，因为国内站不接受 `480P`。同一个渠道不要混用两张表：模型价格跟随渠道所指向的站点。
+
+- 视频：成片的 `seconds` 和 `resolution`，`billable_input_images`（MiniMax 收费的输入图片数：前 5 张之外，`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 为前 2 张之外，`MiniMax-H3-MG` 不收图片费；插件按上游模型的免费额度计算，提交时算一次，结算时再按 MiniMax 报告的图片数算一次），`input_video_seconds`（MiniMax 报告实际时长前按 15 秒预扣）。请求没写时长按 5 秒计算（原生路径按 15 秒）；没写分辨率按 `768P`（原生路径按该模型最贵的一档）。
 - 插件仍上报 `input_images`（全部输入图片数），所以 2.0 用 `max(u("input_images") - 5, 0)` 的表达式扣费不变；这种写法在模型页显示为原始表达式，上面 `billable_input_images` 的写法显示为价格表。保存新写法需要插件 2.1.0（其用量结构声明了该字段）。new-api 内置的 `hailuo` 插件也声明了 `MiniMax-H3`，但没有这个字段，而模型级价格必须适用于该模型的所有插件：请把 `MiniMax-H3` 的表达式保存为本插件对该模型的单独价格（模型定价设置里按插件单独设置；对应选项 `billing_setting.plugin_billing_expr`，键为 `byaiden_minimax::MiniMax-H3`），或者模型级价格继续用 2.0 的写法。其余模型只有本插件声明。
 - Context-IR：`context_ir_input_tokens` 和 `context_ir_output_tokens`，MiniMax 报告前按 16,384 加每个素材 16,384 的输入 token、16,384 的输出 token 预扣（一个简短的文字提示词实际约 5,700 和 3,400）。
 - 重生成：2K 成片的 `seconds`，加上原任务的输入图片（`billable_input_images`，前 5 张之外）和输入视频（MiniMax 会再次计费）；按原任务的数据预扣，未知时按 15 秒。
@@ -197,7 +208,7 @@ new-api 的 New API 渠道类型不转发语音合成和语音识别请求（报
 
 ## 限制
 
-- `MiniMax-H3` 生成 4 到 15 秒，分辨率 `768P` 或 `2K`；`MiniMax-H3-Highspeed` 和 `MiniMax-H3-Lite` 4 到 15 秒、`MiniMax-H3-Max` 5 到 15 秒，分辨率 `480P` 或 `768P`。所有 H3 视频模型最多 9 张图片、3 段参考视频、3 段参考音频；一个请求只能用首尾帧或参考素材之一。`MiniMax-H3-Lite` 用参考素材时不支持自适应比例，默认 `16:9`，纯文字请求也一样。`prompt` 和 `ratio` 必须是字符串。
+- `MiniMax-H3` 生成 4 到 15 秒，分辨率 `768P` 或 `2K`（国际站另有 `480P`）；`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 4 到 15 秒、`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 5 到 15 秒，分辨率 `480P` 或 `768P`；`MiniMax-H3-MG` 4 到 15 秒，分辨率 `768P` 或 `2K`。`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` 以及 `MiniMax-H3` 的 `480P` 需要指向国际站的渠道，国内站会返回它自己的报错。所有 H3 视频模型最多 9 张图片、3 段参考视频、3 段参考音频；一个请求只能用首尾帧或参考素材之一。`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 用参考素材时不支持自适应比例，默认 `16:9`，纯文字请求也一样。`prompt` 和 `ratio` 必须是字符串。
 - 图片请求每次生成 1 到 10 张。`WIDTHxHEIGHT` 尺寸要在 655,360 到 20,000,000 像素之间、宽高比 1:3 到 3:1，且不能和 `aspect_ratio`、`area` 同时使用。图片编辑总会做提示词增强，所以 `disable_prompt_enhanced` 只能用于文生图，并需指定固定尺寸或 `aspect_ratio`。不支持蒙版、透明背景、随机种子和流式返回图片。
 - 不提供：WebSocket 语音合成（没有对应的 WebSocket 转发）、异步长文本语音合成（结果是 MiniMax 文件存储里的压缩包）、声音复刻、音色设计和音色管理（属于账号管理而非生成）、文件管理、歌词生成和翻唱预处理、视频 Agent 模板，以及 MiniMax 的任务列表（会显示整个 MiniMax 账号的任务）。这些请直接使用 MiniMax。
 - 所有接口都拒绝 `callback_url`，请改为查询任务。

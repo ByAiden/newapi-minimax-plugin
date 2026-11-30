@@ -1602,6 +1602,21 @@
               "owned_by": "minimax"
             },
             {
+              "id": "MiniMax-H3-Max-Turbo",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "MiniMax-H3-MG",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "MiniMax-H3-NC",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
               "id": "MiniMax-H3-Context-IR",
               "object": "model",
               "owned_by": "minimax"
@@ -2300,6 +2315,743 @@
         "billable_input_images": 7,
         "input_video_seconds": 0
       }
+    },
+    {
+      "name": "H3-Max-Turbo request keeps extra",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max-Turbo",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max-Turbo",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                }
+              ],
+              "duration": 5,
+              "resolution": "480P",
+              "ratio": "16:9",
+              "extra": {
+                "prompt_expansion_mode": "quality"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-H3-Max-Turbo",
+          "upstreamModel": "MiniMax-H3-Max-Turbo",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-H3-Max-Turbo",
+          "content": [
+            {
+              "type": "text",
+              "text": "x"
+            }
+          ],
+          "duration": 5,
+          "resolution": "480P",
+          "ratio": "16:9",
+          "extra": {
+            "prompt_expansion_mode": "quality"
+          }
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "H3-Max-Turbo text to video is the standard task",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max-Turbo",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max-Turbo",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                }
+              ],
+              "duration": 5,
+              "resolution": "480P",
+              "ratio": "16:9",
+              "extra": {
+                "prompt_expansion_mode": "quality"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-H3-Max-Turbo",
+          "upstreamModel": "MiniMax-H3-Max-Turbo",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "resolution": "480P",
+        "input_images": 0,
+        "billable_input_images": 0,
+        "input_video_seconds": 0,
+        "video_mode": "standard"
+      }
+    },
+    {
+      "name": "H3-Max-Turbo reference to video charges images beyond the first 2",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max-Turbo",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max-Turbo",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 5,
+              "resolution": "768P"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-Max-Turbo",
+          "upstreamModel": "MiniMax-H3-Max-Turbo",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "resolution": "768P",
+        "input_images": 9,
+        "billable_input_images": 7,
+        "input_video_seconds": 0,
+        "video_mode": "reference"
+      }
+    },
+    {
+      "name": "H3-MG request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-MG",
+            "vendorBody": {
+              "model": "MiniMax-H3-MG",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 4,
+              "resolution": "2K"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-MG",
+          "upstreamModel": "MiniMax-H3-MG",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-H3-MG",
+          "content": [
+            {
+              "type": "text",
+              "text": "x"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/0.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/1.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/2.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/3.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/4.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/5.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/6.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/7.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/8.png"
+              },
+              "role": "reference_image"
+            }
+          ],
+          "duration": 4,
+          "resolution": "2K"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "H3-MG reference to video charges no image",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-MG",
+            "vendorBody": {
+              "model": "MiniMax-H3-MG",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 4,
+              "resolution": "2K"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-MG",
+          "upstreamModel": "MiniMax-H3-MG",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 4,
+        "resolution": "2K",
+        "input_images": 9,
+        "billable_input_images": 0,
+        "input_video_seconds": 0,
+        "video_mode": "reference"
+      }
+    },
+    {
+      "name": "H3-MG settles on usage and keeps the task type",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-H3-MG",
+          "upstreamModel": "MiniMax-H3-MG",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {}
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "task": {
+            "id": "mm1",
+            "status": "succeeded",
+            "resolution": "2K",
+            "task_type": "generation",
+            "usage": {
+              "output_seconds": 4,
+              "input_image_count": 9,
+              "input_seconds": 0
+            }
+          }
+        }
+      ],
+      "expected": {
+        "resolution": "2K",
+        "seconds": 4,
+        "input_images": 9,
+        "input_video_seconds": 0,
+        "billable_input_images": 0
+      }
+    },
+    {
+      "name": "H3-NC reference video reserves the input limit",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-NC",
+            "vendorBody": {
+              "model": "MiniMax-H3-NC",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "video_url",
+                  "video_url": {
+                    "url": "https://v.example/a.mp4"
+                  },
+                  "role": "reference_video"
+                }
+              ],
+              "duration": 4,
+              "resolution": "480P",
+              "ratio": "16:9"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-NC",
+          "upstreamModel": "MiniMax-H3-NC",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 4,
+        "resolution": "480P",
+        "input_images": 0,
+        "billable_input_images": 0,
+        "input_video_seconds": 15
+      }
+    },
+    {
+      "name": "MiniMax-H3 at 480P",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "prompt": "A fox in snow",
+            "seconds": 4,
+            "duration": 4,
+            "size": "480P",
+            "model": "MiniMax-H3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-H3",
+          "upstreamModel": "MiniMax-H3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-H3",
+          "content": [
+            {
+              "type": "text",
+              "text": "A fox in snow"
+            }
+          ],
+          "resolution": "480P",
+          "duration": 4,
+          "ratio": "16:9"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-H3 reserves 480P",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "prompt": "A fox in snow",
+            "seconds": 4,
+            "duration": 4,
+            "size": "480P",
+            "model": "MiniMax-H3"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-H3",
+          "upstreamModel": "MiniMax-H3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 4,
+        "resolution": "480P",
+        "input_images": 0,
+        "billable_input_images": 0,
+        "input_video_seconds": 0
+      }
+    },
+    {
+      "name": "H3-MG refuses 480P",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "prompt": "x",
+            "size": "480P",
+            "model": "MiniMax-H3-MG"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-H3-MG",
+          "upstreamModel": "MiniMax-H3-MG",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "MiniMax-H3-MG resolution must be 768P or 2K"
     },
     {
       "name": "settlement recomputes the billable images",

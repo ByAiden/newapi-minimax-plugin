@@ -307,7 +307,7 @@ test("settlement recomputes billable_input_images from MiniMax's reported image 
 });
 
 test("every video profile and example carries billable_input_images consistent with input_images", () => {
-  const free = { "MiniMax-H3": 5, "MiniMax-H3-Highspeed": 5, "MiniMax-H3-Lite": 5, "MiniMax-H3-Max": 2, "MiniMax-H3-Regeneration": 5 };
+  const free = { "MiniMax-H3": 5, "MiniMax-H3-Highspeed": 5, "MiniMax-H3-Lite": 5, "MiniMax-H3-Max": 2, "MiniMax-H3-Max-Turbo": 2, "MiniMax-H3-MG": 9, "MiniMax-H3-NC": 5, "MiniMax-H3-Regeneration": 5 };
   for (const profile of meta.usageProfiles) {
     if (!profile.schema.input_images) continue;
     assert.deepEqual(profile.schema.billable_input_images, { type: "number", unit: "count", description: { en: "Billable input image unit price", zh: "计费输入图片单价" } });

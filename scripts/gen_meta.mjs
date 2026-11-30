@@ -30,8 +30,11 @@ const usageSchema = Object.assign(
   p.IMAGE_USAGE_SCHEMA,
   p.CONTEXT_IR_USAGE_SCHEMA,
   p.MUSIC_USAGE_SCHEMA,
+  { video_mode: p.H3_TURBO_USAGE_SCHEMA.video_mode },
 );
-const zero = Object.fromEntries(Object.keys(usageSchema).map((key) => [key, key === "resolution" ? "768P" : 0]));
+const zero = Object.fromEntries(Object.keys(usageSchema).map((key) => [key, key === "resolution" ? "768P" : key === "video_mode" ? "standard" : 0]));
+// Models with a price profile of their own.
+const OWN_PROFILE = ["MiniMax-H3-Max", "MiniMax-H3-Max-Turbo", "MiniMax-H3-MG"];
 const TASK_VIDEO = p.VIDEO_MODELS;
 
 const manifest = {
@@ -43,7 +46,7 @@ const manifest = {
     en: "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
     zh: "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐",
   },
-  version: "2.1.0",
+  version: "2.2.0",
   author: author,
   website: "https://platform.minimax.io/docs/api-reference/api-overview",
   baseUrl: "https://api.minimaxi.com",
@@ -59,8 +62,10 @@ const manifest = {
   ],
   usageProfiles: [
     profile(["MiniMax-H3"], p.H3_USAGE_SCHEMA, p.H3_EXAMPLES),
-    profile(p.FAST_VIDEO_MODELS.filter((model) => model !== "MiniMax-H3-Max"), p.H3_FAST_USAGE_SCHEMA, p.H3_FAST_EXAMPLES),
+    profile(p.FAST_VIDEO_MODELS.filter((model) => !OWN_PROFILE.includes(model)), p.H3_FAST_USAGE_SCHEMA, p.H3_FAST_EXAMPLES),
     profile(["MiniMax-H3-Max"], p.H3_FAST_USAGE_SCHEMA, p.H3_MAX_EXAMPLES),
+    profile(["MiniMax-H3-Max-Turbo"], p.H3_TURBO_USAGE_SCHEMA, p.H3_TURBO_EXAMPLES),
+    profile(["MiniMax-H3-MG"], p.H3_MG_USAGE_SCHEMA, p.H3_MG_EXAMPLES),
     profile([p.CONTEXT_IR_MODEL], p.CONTEXT_IR_USAGE_SCHEMA, p.CONTEXT_IR_EXAMPLES),
     profile([p.REGENERATION_MODEL], p.REGENERATION_USAGE_SCHEMA, p.REGENERATION_EXAMPLES),
     profile(p.IMAGE_MODELS, p.IMAGE_USAGE_SCHEMA, p.IMAGE_EXAMPLES),

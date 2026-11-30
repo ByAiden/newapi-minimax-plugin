@@ -29,14 +29,21 @@ export const TEXT_MODELS = [
 const H3_MODEL = "MiniMax-H3";
 // What each H3 video model renders, the dearest resolution last
 // (platform.minimax.io/docs/api-reference/video-generation-v2-create).
-// H3-Lite has no adaptive ratio for reference media; only H3-Max takes extra.
-// freeImages: the input images MiniMax does not charge (the first 5, the
-// first 2 on H3-Max).
+// H3-Lite and H3-NC have no adaptive ratio for reference media; H3-Max and
+// H3-Max-Turbo take extra. freeImages: the input images MiniMax does not
+// charge (the first 5; the first 2 on H3-Max and H3-Max-Turbo; every image,
+// 9 at most, on H3-MG). modes: the price differs between text or image to
+// video and reference to video, so the usage carries video_mode. MiniMax-H3
+// at 480P and the Max-Turbo, MG and NC models are served by the international
+// site.
 export const VIDEO_PROFILES = {
-  "MiniMax-H3": { resolutions: ["768P", "2K"], minDuration: 4, freeImages: 5 },
+  "MiniMax-H3": { resolutions: ["480P", "768P", "2K"], minDuration: 4, freeImages: 5 },
   "MiniMax-H3-Highspeed": { resolutions: ["480P", "768P"], minDuration: 4, freeImages: 5 },
   "MiniMax-H3-Lite": { resolutions: ["480P", "768P"], minDuration: 4, fixedReferenceRatio: true, freeImages: 5 },
   "MiniMax-H3-Max": { resolutions: ["480P", "768P"], minDuration: 5, extra: true, freeImages: 2 },
+  "MiniMax-H3-Max-Turbo": { resolutions: ["480P", "768P"], minDuration: 5, extra: true, freeImages: 2, modes: true },
+  "MiniMax-H3-MG": { resolutions: ["768P", "2K"], minDuration: 4, freeImages: 9, modes: true },
+  "MiniMax-H3-NC": { resolutions: ["480P", "768P"], minDuration: 4, fixedReferenceRatio: true, freeImages: 5 },
 };
 export const VIDEO_MODELS = Object.keys(VIDEO_PROFILES);
 export const FAST_VIDEO_MODELS = VIDEO_MODELS.filter(function (model) {
@@ -82,20 +89,34 @@ const INPUT_IMAGES_FIELD = { type: "number", unit: "count", description: { en: "
 const BILLABLE_INPUT_IMAGES_FIELD = { type: "number", unit: "count", description: { en: "Billable input image unit price", zh: "计费输入图片单价" } };
 const INPUT_VIDEO_FIELD = { type: "number", unit: "second", description: { en: "Input video unit price", zh: "输入视频单价" } };
 
-// MiniMax-H3 renders 768P or 2K. Input images are estimated at submit and
+// MiniMax-H3 renders 480P, 768P or 2K. Input images are estimated at submit and
 // settled on completion, billable_input_images being those beyond the free
 // allowance; input video is reserved at the request maximum.
 export const H3_USAGE_SCHEMA = {
   seconds: VIDEO_SECONDS_FIELD,
-  resolution: { enum: ["768P", "2K"], description: RESOLUTION_DESCRIPTION },
+  resolution: { enum: ["480P", "768P", "2K"], description: RESOLUTION_DESCRIPTION },
   input_images: INPUT_IMAGES_FIELD,
   billable_input_images: BILLABLE_INPUT_IMAGES_FIELD,
   input_video_seconds: INPUT_VIDEO_FIELD,
 };
 
-// H3-Highspeed, H3-Lite and H3-Max render 480P or 768P.
+// H3-Highspeed, H3-Lite, H3-Max and H3-NC render 480P or 768P.
 export const H3_FAST_USAGE_SCHEMA = Object.assign({}, H3_USAGE_SCHEMA, {
   resolution: { enum: ["480P", "768P"], description: RESOLUTION_DESCRIPTION },
+});
+
+// H3-Max-Turbo and H3-MG price reference to video apart from text or image
+// to video.
+const VIDEO_MODE_FIELD = {
+  enum: ["standard", "reference"],
+  description: { en: "Video task type", zh: "视频任务类型" },
+  enumLabels: { standard: { en: "Text or image to video", zh: "文生或图生视频" }, reference: { en: "Reference to video", zh: "参考生视频" } },
+};
+export const H3_TURBO_USAGE_SCHEMA = Object.assign({}, H3_FAST_USAGE_SCHEMA, { video_mode: VIDEO_MODE_FIELD });
+// H3-MG renders 768P or 2K.
+export const H3_MG_USAGE_SCHEMA = Object.assign({}, H3_USAGE_SCHEMA, {
+  resolution: { enum: ["768P", "2K"], description: RESOLUTION_DESCRIPTION },
+  video_mode: VIDEO_MODE_FIELD,
 });
 
 // MiniMax bills an image request by tokens: input text (prompt enhancement
@@ -152,6 +173,19 @@ export const H3_MAX_EXAMPLES = [
   example("768P 10s · 9 images", H3_FACTS, { seconds: 10, input_images: 9, billable_input_images: 7 }),
   example("768P 5s · input video", H3_FACTS, { input_video_seconds: 15 }),
 ];
+const MODE_FACTS = Object.assign({}, H3_FACTS, { video_mode: "standard" });
+export const H3_TURBO_EXAMPLES = [
+  example("480P 5s", MODE_FACTS, { resolution: "480P" }),
+  example("768P 5s", MODE_FACTS, {}),
+  example("768P 5s reference · 9 images", MODE_FACTS, { video_mode: "reference", input_images: 9, billable_input_images: 7 }),
+  example("768P 5s reference · input video", MODE_FACTS, { video_mode: "reference", input_video_seconds: 15 }),
+];
+export const H3_MG_EXAMPLES = [
+  example("768P 5s", MODE_FACTS, {}),
+  example("2K 5s", MODE_FACTS, { resolution: "2K" }),
+  example("2K 5s reference · 9 images", MODE_FACTS, { resolution: "2K", video_mode: "reference", input_images: 9 }),
+  example("2K 5s reference · input video", MODE_FACTS, { resolution: "2K", video_mode: "reference", input_video_seconds: 15 }),
+];
 // Token counts follow MiniMax's own examples: an output image costs one token
 // per 1024 pixels, so 2K 1:1 is 4096 tokens and 4K 1:1 is 16384.
 export const IMAGE_EXAMPLES = [
@@ -179,7 +213,7 @@ export const meta = {
     "en": "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
     "zh": "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐"
   },
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": {
     "name": "ByAiden",
     "url": "https://github.com/ByAiden"
@@ -200,6 +234,9 @@ export const meta = {
     "MiniMax-H3-Highspeed",
     "MiniMax-H3-Lite",
     "MiniMax-H3-Max",
+    "MiniMax-H3-Max-Turbo",
+    "MiniMax-H3-MG",
+    "MiniMax-H3-NC",
     "MiniMax-H3-Context-IR",
     "MiniMax-H3-Regeneration",
     "MiniMax-H3-Image",
@@ -319,6 +356,26 @@ export const meta = {
         "en": "Music track unit price",
         "zh": "音乐单曲单价"
       }
+    },
+    "video_mode": {
+      "enum": [
+        "standard",
+        "reference"
+      ],
+      "description": {
+        "en": "Video task type",
+        "zh": "视频任务类型"
+      },
+      "enumLabels": {
+        "standard": {
+          "en": "Text or image to video",
+          "zh": "文生或图生视频"
+        },
+        "reference": {
+          "en": "Reference to video",
+          "zh": "参考生视频"
+        }
+      }
     }
   },
   "usageExamples": [
@@ -336,7 +393,8 @@ export const meta = {
         "image_count": 0,
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
-        "music_tracks": 0
+        "music_tracks": 0,
+        "video_mode": "standard"
       }
     },
     {
@@ -353,7 +411,8 @@ export const meta = {
         "image_count": 1,
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
-        "music_tracks": 0
+        "music_tracks": 0,
+        "video_mode": "standard"
       }
     },
     {
@@ -370,7 +429,8 @@ export const meta = {
         "image_count": 0,
         "context_ir_input_tokens": 5664,
         "context_ir_output_tokens": 3426,
-        "music_tracks": 0
+        "music_tracks": 0,
+        "video_mode": "standard"
       }
     },
     {
@@ -387,7 +447,8 @@ export const meta = {
         "image_count": 0,
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
-        "music_tracks": 1
+        "music_tracks": 1,
+        "video_mode": "standard"
       }
     }
   ],
@@ -407,6 +468,7 @@ export const meta = {
         },
         "resolution": {
           "enum": [
+            "480P",
             "768P",
             "2K"
           ],
@@ -486,7 +548,8 @@ export const meta = {
     {
       "models": [
         "MiniMax-H3-Highspeed",
-        "MiniMax-H3-Lite"
+        "MiniMax-H3-Lite",
+        "MiniMax-H3-NC"
       ],
       "schema": {
         "seconds": {
@@ -662,6 +725,236 @@ export const meta = {
             "input_images": 0,
             "billable_input_images": 0,
             "input_video_seconds": 15
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "MiniMax-H3-Max-Turbo"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "480P",
+            "768P"
+          ],
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "input_images": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Input image unit price",
+            "zh": "输入图片单价"
+          }
+        },
+        "billable_input_images": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Billable input image unit price",
+            "zh": "计费输入图片单价"
+          }
+        },
+        "input_video_seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Input video unit price",
+            "zh": "输入视频单价"
+          }
+        },
+        "video_mode": {
+          "enum": [
+            "standard",
+            "reference"
+          ],
+          "description": {
+            "en": "Video task type",
+            "zh": "视频任务类型"
+          },
+          "enumLabels": {
+            "standard": {
+              "en": "Text or image to video",
+              "zh": "文生或图生视频"
+            },
+            "reference": {
+              "en": "Reference to video",
+              "zh": "参考生视频"
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "480P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "480P",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 0,
+            "video_mode": "standard"
+          }
+        },
+        {
+          "label": "768P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "768P",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 0,
+            "video_mode": "standard"
+          }
+        },
+        {
+          "label": "768P 5s reference · 9 images",
+          "facts": {
+            "seconds": 5,
+            "resolution": "768P",
+            "input_images": 9,
+            "billable_input_images": 7,
+            "input_video_seconds": 0,
+            "video_mode": "reference"
+          }
+        },
+        {
+          "label": "768P 5s reference · input video",
+          "facts": {
+            "seconds": 5,
+            "resolution": "768P",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 15,
+            "video_mode": "reference"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "MiniMax-H3-MG"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "768P",
+            "2K"
+          ],
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        },
+        "input_images": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Input image unit price",
+            "zh": "输入图片单价"
+          }
+        },
+        "billable_input_images": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Billable input image unit price",
+            "zh": "计费输入图片单价"
+          }
+        },
+        "input_video_seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Input video unit price",
+            "zh": "输入视频单价"
+          }
+        },
+        "video_mode": {
+          "enum": [
+            "standard",
+            "reference"
+          ],
+          "description": {
+            "en": "Video task type",
+            "zh": "视频任务类型"
+          },
+          "enumLabels": {
+            "standard": {
+              "en": "Text or image to video",
+              "zh": "文生或图生视频"
+            },
+            "reference": {
+              "en": "Reference to video",
+              "zh": "参考生视频"
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "768P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "768P",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 0,
+            "video_mode": "standard"
+          }
+        },
+        {
+          "label": "2K 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "2K",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 0,
+            "video_mode": "standard"
+          }
+        },
+        {
+          "label": "2K 5s reference · 9 images",
+          "facts": {
+            "seconds": 5,
+            "resolution": "2K",
+            "input_images": 9,
+            "billable_input_images": 0,
+            "input_video_seconds": 0,
+            "video_mode": "reference"
+          }
+        },
+        {
+          "label": "2K 5s reference · input video",
+          "facts": {
+            "seconds": 5,
+            "resolution": "2K",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 15,
+            "video_mode": "reference"
           }
         }
       ]
@@ -881,7 +1174,10 @@ export const meta = {
         "MiniMax-H3",
         "MiniMax-H3-Highspeed",
         "MiniMax-H3-Lite",
-        "MiniMax-H3-Max"
+        "MiniMax-H3-Max",
+        "MiniMax-H3-Max-Turbo",
+        "MiniMax-H3-MG",
+        "MiniMax-H3-NC"
       ]
     },
     {
@@ -973,7 +1269,10 @@ export const meta = {
         "MiniMax-H3",
         "MiniMax-H3-Highspeed",
         "MiniMax-H3-Lite",
-        "MiniMax-H3-Max"
+        "MiniMax-H3-Max",
+        "MiniMax-H3-Max-Turbo",
+        "MiniMax-H3-MG",
+        "MiniMax-H3-NC"
       ]
     },
     {
@@ -982,7 +1281,10 @@ export const meta = {
         "MiniMax-H3",
         "MiniMax-H3-Highspeed",
         "MiniMax-H3-Lite",
-        "MiniMax-H3-Max"
+        "MiniMax-H3-Max",
+        "MiniMax-H3-Max-Turbo",
+        "MiniMax-H3-MG",
+        "MiniMax-H3-NC"
       ]
     },
     {
@@ -1166,7 +1468,8 @@ function videoProfile() {
   return Object.assign({ name: trimmed(arguments[0]) || H3_MODEL }, ANY_VIDEO_PROFILE);
 }
 
-// The H3 models render up to 15 seconds from 4 (H3-Max from 5); the host
+// The H3 models render up to 15 seconds from 4 (H3-Max and H3-Max-Turbo from
+// 5); the host
 // protocols default to 5.
 function h3Duration(raw, profile) {
   if (raw === undefined || raw === null || raw === "") return H3_DEFAULT_DURATION;
@@ -1188,10 +1491,11 @@ function h3Resolution(req, profile) {
   return resolution;
 }
 
-// H3-Max's extra options; MiniMax rejects any other field in extra.
+// The extra options of H3-Max and H3-Max-Turbo; MiniMax rejects any other
+// field in extra.
 function h3Extra(metadata, profile) {
   if (!present(metadata.extra)) return undefined;
-  if (!profile.extra) throw new Error("extra is supported by MiniMax-H3-Max only");
+  if (!profile.extra) throw new Error("extra is supported by MiniMax-H3-Max and MiniMax-H3-Max-Turbo only");
   const extra = plainObject(metadata.extra);
   if (!extra) throw new Error("extra must be an object");
   for (const key of Object.keys(extra)) {
@@ -1334,8 +1638,31 @@ function h3HasReference(content) {
   });
 }
 
+// The task type MiniMax prices on H3-Max-Turbo and H3-MG: reference media (a
+// reference image, any video or audio) make reference to video; text and
+// frame images are the standard task.
+function h3VideoMode(content) {
+  const reference = content.some(function (item) {
+    if (!plainObject(item)) return false;
+    if (item.type === "video_url" || item.type === "audio_url") return true;
+    return item.type === "image_url" && trimmed(item.role) === "reference_image";
+  });
+  return reference ? "reference" : "standard";
+}
+
+// Whether a task reports video_mode: the first listed model among the
+// request's names decides, the client's first, so the facts fit the usage
+// profile of the model the gateway prices.
+function reportsVideoMode() {
+  for (let i = 0; i < arguments.length; i++) {
+    const listed = VIDEO_PROFILES[trimmed(arguments[i])];
+    if (listed) return listed.modes === true;
+  }
+  return false;
+}
+
 // The host protocols default text-to-video to 16:9, and reference media on
-// H3-Lite, which has no adaptive ratio for them; MiniMax checks a ratio from
+// H3-Lite and H3-NC, which have no adaptive ratio for them; MiniMax checks a ratio from
 // metadata or, failing that, the top-level ratio.
 function h3Ratio(req, content, profile) {
   const ratio = trimmed((req.metadata || {}).ratio) || trimmed(req.ratio);
@@ -1887,7 +2214,7 @@ function mediaUsage(ctx) {
   const images = content.filter(function (item) {
     return item && item.type === "image_url";
   }).length;
-  return {
+  const facts = {
     seconds: h3.duration,
     resolution: h3.resolution,
     input_images: images,
@@ -1900,6 +2227,10 @@ function mediaUsage(ctx) {
       ? H3_MAX_INPUT_VIDEO_SECONDS
       : 0,
   };
+  // MiniMax's task reply does not tell the two task types apart, so the
+  // reserved one stands at settlement.
+  if (reportsVideoMode(ctx.model, ctx.upstreamModel, req.model)) facts.video_mode = h3VideoMode(content);
+  return facts;
 }
 
 // Only legacy per-call pricing calls this hook: an image request settles on
@@ -2402,7 +2733,9 @@ function regenerationUsage(task) {
 function zeroFacts(model) {
   if (model === CONTEXT_IR_MODEL) return { context_ir_input_tokens: 0, context_ir_output_tokens: 0 };
   if (model === REGENERATION_MODEL) return { seconds: 0, input_images: 0, billable_input_images: 0, input_video_seconds: 0 };
-  return { seconds: 0, resolution: videoProfile(model).resolutions[0], input_images: 0, billable_input_images: 0, input_video_seconds: 0 };
+  const facts = { seconds: 0, resolution: "768P", input_images: 0, billable_input_images: 0, input_video_seconds: 0 };
+  if (reportsVideoMode(model)) facts.video_mode = "standard";
+  return facts;
 }
 
 function cancelModel(name) {
