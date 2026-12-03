@@ -61,7 +61,7 @@ locale: zh-CN
 
 | 类别 | 模型 |
 | --- | --- |
-| 文本 | `MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7`、`MiniMax-M2.7-highspeed`、`MiniMax-M2.5`、`MiniMax-M2.5-highspeed`、`MiniMax-M2.1`、`MiniMax-M2.1-highspeed`、`MiniMax-M2`，以及按名称加到渠道里的其他文本模型 |
+| 文本 | `MiniMax-M4`、`MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7`、`MiniMax-M2.7-highspeed`、`MiniMax-M2.5`、`MiniMax-M2.5-highspeed`、`MiniMax-M2.1`、`MiniMax-M2.1-highspeed`、`MiniMax-M2`，以及按名称加到渠道里的其他文本模型 |
 | 语音合成 | `speech-2.8-hd`、`speech-2.8-turbo`、`speech-2.6-hd`、`speech-2.6-turbo`、`speech-02-hd`、`speech-02-turbo` |
 | 语音识别 | `asr-1.0` |
 | 视频 | `MiniMax-H3`、`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite`、`MiniMax-H3-Max`；仅国际站：`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` |
@@ -128,6 +128,7 @@ OpenAI 字段：`prompt`、`n`（1 到 10）、`size`（`WIDTHxHEIGHT` 或 `auto
 
 | 模型 | 表达式 | 单位 |
 | --- | --- | --- |
+| `MiniMax-M4` | `tier("base", p * 5 + c * 20 + cr * 0.3)` | token |
 | `MiniMax-M3.1-Flash` | `tier("base", p * 1 + c * 4 + cr * 0.1)` | token |
 | `MiniMax-M3` | `tier("base", p * 2.1 + c * 8.4 + cr * 0.42)` | token（输入超过 512K token 时 MiniMax 价格翻倍） |
 | `speech-2.8-hd`、`speech-2.6-hd`、`speech-02-hd` | `tier("base", p * 700)` | `input` 的字符数 |

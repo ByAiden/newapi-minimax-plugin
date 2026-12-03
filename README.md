@@ -63,7 +63,7 @@ Model names go out as the channel maps them; nothing is rewritten. Video (OpenAI
 
 | Kind | Models |
 | --- | --- |
-| Text | `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M2.7`, `MiniMax-M2.7-highspeed`, `MiniMax-M2.5`, `MiniMax-M2.5-highspeed`, `MiniMax-M2.1`, `MiniMax-M2.1-highspeed`, `MiniMax-M2`, and any other text model added to the channel by name |
+| Text | `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M2.7`, `MiniMax-M2.7-highspeed`, `MiniMax-M2.5`, `MiniMax-M2.5-highspeed`, `MiniMax-M2.1`, `MiniMax-M2.1-highspeed`, `MiniMax-M2`, and any other text model added to the channel by name |
 | Speech | `speech-2.8-hd`, `speech-2.8-turbo`, `speech-2.6-hd`, `speech-2.6-turbo`, `speech-02-hd`, `speech-02-turbo` |
 | Transcription | `asr-1.0` |
 | Video | `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite`, `MiniMax-H3-Max`; international site only: `MiniMax-H3-Max-Turbo`, `MiniMax-H3-MG`, `MiniMax-H3-NC` |
@@ -130,6 +130,7 @@ Text, speech and transcription are billed by new-api as ordinary requests; their
 
 | Model | Expression | Units |
 | --- | --- | --- |
+| `MiniMax-M4` | `tier("base", p * 5 + c * 20 + cr * 0.3)` | tokens |
 | `MiniMax-M3.1-Flash` | `tier("base", p * 1 + c * 4 + cr * 0.1)` | tokens |
 | `MiniMax-M3` | `tier("base", p * 2.1 + c * 8.4 + cr * 0.42)` | tokens (MiniMax doubles the price above 512K input tokens) |
 | `speech-2.8-hd`, `speech-2.6-hd`, `speech-02-hd` | `tier("base", p * 700)` | characters of `input` |

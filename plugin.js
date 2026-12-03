@@ -15,6 +15,7 @@ export const PLUGIN_KEY = "byaiden_minimax";
 // The text models MiniMax lists at GET /v1/models. The text routes pass any
 // other model name through as well.
 export const TEXT_MODELS = [
+  "MiniMax-M4",
   "MiniMax-M3.1-Flash",
   "MiniMax-M3",
   "MiniMax-M2.7",
@@ -213,7 +214,7 @@ export const meta = {
     "en": "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
     "zh": "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐"
   },
-  "version": "2.2.0",
+  "version": "2.2.1",
   "author": {
     "name": "ByAiden",
     "url": "https://github.com/ByAiden"
@@ -221,6 +222,7 @@ export const meta = {
   "website": "https://platform.minimax.io/docs/api-reference/api-overview",
   "baseUrl": "https://api.minimaxi.com",
   "models": [
+    "MiniMax-M4",
     "MiniMax-M3.1-Flash",
     "MiniMax-M3",
     "MiniMax-M2.7",
