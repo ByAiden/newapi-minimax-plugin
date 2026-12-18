@@ -1,14 +1,14 @@
 ---
 changelogVersion: 1
 plugin: byaiden_minimax
-version: 2.2.1
+version: 2.3.0
 locale: "zh-CN"
 ---
 
 # Changelog
 
-## [2.2.1]
+## [2.3.0]
 
 ### Added
 
-- 默认模型列表加入 `MiniMax-M4`，README 补充其价格表达式（国内站标价：每百万 token 输入 5、输出 20、缓存读取 0.3）。
+- 国际站 `MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 支持 1080P。使用前请更新两个模型的价格表达式。

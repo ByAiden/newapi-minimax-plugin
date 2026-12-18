@@ -314,8 +314,8 @@ test("each H3 video model has its own resolutions and price profile", () => {
   const profile = (model) => meta.usageProfiles.find((p) => p.models.includes(model));
   assert.deepEqual(profile("MiniMax-H3").schema.resolution.enum, ["480P", "768P", "2K"]);
   assert.deepEqual(profile("MiniMax-H3-MG").schema.resolution.enum, ["768P", "2K"]);
-  for (const model of FAST) assert.deepEqual(profile(model).schema.resolution.enum, ["480P", "768P"]);
-  assert.deepEqual(meta.usageSchema.resolution.enum, ["480P", "768P", "2K"]);
+  for (const model of FAST) assert.deepEqual(profile(model).schema.resolution.enum, model.startsWith("MiniMax-H3-Max") ? ["480P", "768P", "1080P"] : ["480P", "768P"]);
+  assert.deepEqual(meta.usageSchema.resolution.enum, ["480P", "768P", "1080P", "2K"]);
   for (const model of FAST) {
     const intent = video(model, { prompt: "A fox", seconds: 6, size: "480P" });
     const request = plugin.buildSubmitRequest(driver(intent));
@@ -386,6 +386,33 @@ test("H3-Max-Turbo follows H3-Max's rules; H3-NC follows H3-Lite's", () => {
   assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-NC", refs))).body.ratio, "16:9");
   assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-MG", refs))).body.ratio, "adaptive");
   assert.equal(plugin.buildSubmitRequest(driver(video("MiniMax-H3-Max-Turbo", refs))).body.ratio, "adaptive");
+});
+
+test("1080P is reserved and settled only for Max and Max-Turbo", () => {
+  for (const model of VIDEO) {
+    if (!model.startsWith("MiniMax-H3-Max")) {
+      assert.throws(() => video(model, { prompt: "x", resolution: "1080P" }), /resolution/);
+      continue;
+    }
+    const response = protocols.openai_responses.decodeRequest(jsonCtx({ model, input: "x", resolution: "1080P", seconds: 5 }));
+    assert.equal(plugin.buildSubmitRequest(driver(response)).body.resolution, "1080P");
+    assert.throws(() => plugin.buildSubmitRequest(driver(response, { baseUrl: "https://api.minimaxi.com" })), /international/);
+    for (const kind of ["vendor", "new_api"]) {
+      for (const intent of [video(model, { prompt: "x", seconds: 5, size: "1920x1080" }),
+        video(model, { prompt: "x", seconds: 5, resolution: "1080p", metadata: { reference_video: "https://example.com/a.mp4" } }),
+        native.createH3Task(jsonCtx({ model, duration: 5, resolution: "1080P", content: [{ type: "text", text: "x" }] }))]) {
+        const ctx = driver(intent, { baseUrl: "https://api.minimax.io", upstream: { kind } });
+        const facts = plugin.extractUsage(ctx);
+        assert.equal(facts.resolution, "1080P");
+        assert.equal(plugin.buildSubmitRequest(ctx).body.resolution, "1080P");
+        if (model.endsWith("Turbo")) assert.equal(facts.video_mode, facts.input_video_seconds ? "reference" : "standard");
+        const final = plugin.extractUsageOnComplete(ctx, {}, { task: { resolution: "1080p", usage: { output_seconds: 5, input_image_count: 3, input_seconds: 2 } } });
+        assert.equal(final.resolution, "1080P");
+        assert.equal(final.billable_input_images, 1);
+        assert.equal(final.input_video_seconds, 2);
+      }
+    }
+  }
 });
 
 test("H3-Max starts at 5 seconds and takes extra options", () => {

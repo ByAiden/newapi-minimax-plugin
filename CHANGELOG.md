@@ -1,7 +1,7 @@
 ---
 changelogVersion: 1
 plugin: byaiden_minimax
-version: 2.2.1
+version: 2.3.0
 locale: "en"
 translations:
   zh-CN: CHANGELOG.zh-CN.md
@@ -9,8 +9,8 @@ translations:
 
 # Changelog
 
-## [2.2.1]
+## [2.3.0]
 
 ### Added
 
-- `MiniMax-M4` in the default model list, with its price expression in the README (China site list price: input 5, output 20, cache read 0.3 per million tokens).
+- Added 1080P for `MiniMax-H3-Max` and `MiniMax-H3-Max-Turbo` on the international API. Update both price expressions before use.

@@ -100,7 +100,7 @@ locale: zh-CN
 
 ### 视频
 
-`/v1/videos` 的 OpenAI 字段：`prompt`、`seconds`、`size` 或 `resolution`（按模型支持 `480P`、`768P`、`2K`）、`ratio`、`input_reference`（URL、data URL 或 multipart 上传，作首帧），以及 `metadata` 里的 `first_frame_image`、`last_frame_image`、`reference_video`、`reference_audio`、`content`（MiniMax 完整的 content 数组）、`aigc_watermark`，`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 还可用 `extra.prompt_expansion_mode`（`disabled`、`balanced` 或 `quality`）。`/v2/video_generation` 使用 MiniMax 原生请求体。
+`/v1/videos` 的 OpenAI 字段：`prompt`、`seconds`、`size` 或 `resolution`（按模型支持 `480P`、`768P`、`1080P`、`2K`）、`ratio`、`input_reference`（URL、data URL 或 multipart 上传，作首帧），以及 `metadata` 里的 `first_frame_image`、`last_frame_image`、`reference_video`、`reference_audio`、`content`（MiniMax 完整的 content 数组）、`aigc_watermark`，`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 还可用 `extra.prompt_expansion_mode`（`disabled`、`balanced` 或 `quality`）。`/v2/video_generation` 使用 MiniMax 原生请求体。
 
 H3-Context-IR（`POST /v2/h3_context_ir`）：MiniMax 原生请求体（`content`、`duration` 4 到 15、`ratio`）；`model` 填 `MiniMax-H3-Context-IR` 或 MiniMax 的 `MiniMax-H3`。返回任务 ID，查询结果的 `task.content.prompt` 是增强后的提示词。纯文字请求没写 `ratio` 时使用 `16:9`。
 
@@ -151,12 +151,13 @@ MiniMax 语音合成标价为每万字符 3.5 元（hd）和 2 元（turbo），
 | `MiniMax-H3-Image-Highspeed` | `tier("base", u("image_input_text_tokens") * 15 / 1000000 + u("image_input_image_tokens") * 20 / 1000000 + u("image_output_tokens") * 50 / 1000000)` |
 | `music-3.0`、`music-2.6`、`music-cover` | `tier("base", u("music_tracks") * 1)` |
 
-国际站（`https://api.minimax.io`）另外提供三个 H3 视频模型，以及 `MiniMax-H3` 的 `480P`；MiniMax 国内站没有上架，所以它们只有美元价。下表直接使用国际站的美元标价（2026 年 11 月）：
+国际站（`https://api.minimax.io`）美元标价见下表。启用 1080P 前请在两层网关升级插件并更新 Max 和 Max-Turbo 的表达式，否则旧表达式会套用 480P 价格。国内站 Max 继续使用上表的人民币价格。
 
 | 模型 | 表达式（国际站美元标价） |
 | --- | --- |
 | `MiniMax-H3`（含 `480P`） | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.13 + u("input_video_seconds") * 0.13 + u("billable_input_images") * 0.04) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.08 + u("billable_input_images") * 0.04) : tier("480P", u("seconds") * 0.038 + u("input_video_seconds") * 0.038 + u("billable_input_images") * 0.04)` |
-| `MiniMax-H3-Max-Turbo` | `u("video_mode") == "reference" && u("resolution") == "768P" ? tier("768P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" ? tier("480P reference", u("seconds") * 0.05 + u("input_video_seconds") * 0.04 + u("billable_input_images") * 0.06) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.04 + u("billable_input_images") * 0.06) : tier("480P", u("seconds") * 0.025 + u("billable_input_images") * 0.06)` |
+| `MiniMax-H3-Max` | `u("resolution") == "1080P" ? tier("1080P", u("seconds") * 0.16 + u("input_video_seconds") * 0.143 + u("billable_input_images") * 0.074) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.143 + u("billable_input_images") * 0.074) : tier("480P", u("seconds") * 0.05 + u("input_video_seconds") * 0.0553 + u("billable_input_images") * 0.074)` |
+| `MiniMax-H3-Max-Turbo` | `u("video_mode") == "reference" && u("resolution") == "1080P" ? tier("1080P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" && u("resolution") == "768P" ? tier("768P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" && u("resolution") == "480P" ? tier("480P reference", u("seconds") * 0.05 + u("input_video_seconds") * 0.04 + u("billable_input_images") * 0.06) : u("video_mode") == "standard" && u("resolution") == "1080P" ? tier("1080P", u("seconds") * 0.08 + u("billable_input_images") * 0.06) : u("video_mode") == "standard" && u("resolution") == "768P" ? tier("768P", u("seconds") * 0.04 + u("billable_input_images") * 0.06) : tier("480P", u("seconds") * 0.025 + u("billable_input_images") * 0.06)` |
 | `MiniMax-H3-MG` | `u("video_mode") == "reference" && u("resolution") == "2K" ? tier("2K reference", u("seconds") * 0.12 + u("input_video_seconds") * 0.12) : u("video_mode") == "reference" ? tier("768P reference", u("seconds") * 0.06 + u("input_video_seconds") * 0.06) : u("resolution") == "2K" ? tier("2K", u("seconds") * 0.1) : tier("768P", u("seconds") * 0.04)` |
 | `MiniMax-H3-NC` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.03 + u("input_video_seconds") * 0.03 + u("billable_input_images") * 0.015) : tier("480P", u("seconds") * 0.022 + u("input_video_seconds") * 0.022 + u("billable_input_images") * 0.011)` |
 
@@ -209,7 +210,7 @@ new-api 的 New API 渠道类型不转发语音合成和语音识别请求（报
 
 ## 限制
 
-- `MiniMax-H3` 生成 4 到 15 秒，分辨率 `768P` 或 `2K`（国际站另有 `480P`）；`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 4 到 15 秒、`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 5 到 15 秒，分辨率 `480P` 或 `768P`；`MiniMax-H3-MG` 4 到 15 秒，分辨率 `768P` 或 `2K`。`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` 以及 `MiniMax-H3` 的 `480P` 需要指向国际站的渠道，国内站会返回它自己的报错。所有 H3 视频模型最多 9 张图片、3 段参考视频、3 段参考音频；一个请求只能用首尾帧或参考素材之一。`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 用参考素材时不支持自适应比例，默认 `16:9`，纯文字请求也一样。`prompt` 和 `ratio` 必须是字符串。
+- `MiniMax-H3` 生成 4 到 15 秒，分辨率 `768P` 或 `2K`（国际站另有 `480P`）；`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 4 到 15 秒、`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 5 到 15 秒，支持 `480P` 和 `768P`，两款 Max 在国际站还支持 `1080P`；`MiniMax-H3-MG` 4 到 15 秒，分辨率 `768P` 或 `2K`。`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` 以及 `MiniMax-H3` 的 `480P` 需要指向国际站的渠道，国内站会返回它自己的报错。所有 H3 视频模型最多 9 张图片、3 段参考视频、3 段参考音频；一个请求只能用首尾帧或参考素材之一。`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 用参考素材时不支持自适应比例，默认 `16:9`，纯文字请求也一样。`prompt` 和 `ratio` 必须是字符串。
 - 图片请求每次生成 1 到 10 张。`WIDTHxHEIGHT` 尺寸要在 655,360 到 20,000,000 像素之间、宽高比 1:3 到 3:1，且不能和 `aspect_ratio`、`area` 同时使用。图片编辑总会做提示词增强，所以 `disable_prompt_enhanced` 只能用于文生图，并需指定固定尺寸或 `aspect_ratio`。不支持蒙版、透明背景、随机种子和流式返回图片。
 - 不提供：WebSocket 语音合成（没有对应的 WebSocket 转发）、异步长文本语音合成（结果是 MiniMax 文件存储里的压缩包）、声音复刻、音色设计和音色管理（属于账号管理而非生成）、文件管理、歌词生成和翻唱预处理、视频 Agent 模板，以及 MiniMax 的任务列表（会显示整个 MiniMax 账号的任务）。这些请直接使用 MiniMax。
 - 所有接口都拒绝 `callback_url`，请改为查询任务。

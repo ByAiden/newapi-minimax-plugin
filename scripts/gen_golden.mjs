@@ -159,5 +159,12 @@ add("MiniMax-H3 reserves 480P", "extractUsage", [drv(h3low)]);
 addError("H3-MG refuses 480P", "extractUsage", [drv({ requestBody: { prompt: "x", size: "480P", model: "MiniMax-H3-MG" }, action: "text_to_video", model: "MiniMax-H3-MG" })]);
 add("settlement recomputes the billable images", "extractUsageOnComplete", [qctx(), { status: "SUCCESS" }, { task: { status: "succeeded", resolution: "768P", usage: { output_seconds: 6, input_image_count: 8, input_seconds: 0 } } }]);
 
+for (const model of ["MiniMax-H3-Max", "MiniMax-H3-Max-Turbo"]) {
+  const ctx = drv(p.native.createH3Task(json({ model, content: refs9, duration: 5, resolution: "1080P" })), { baseUrl: "https://api.minimax.io" });
+  add(model + " 1080P submit", "buildSubmitRequest", [ctx]);
+  add(model + " 1080P reserve", "extractUsage", [ctx]);
+  add(model + " 1080P settle", "extractUsageOnComplete", [{model, upstreamModel: model}, {status: "SUCCESS"}, {task: {status: "succeeded", resolution: "1080P", usage: {output_seconds: 5, input_image_count: 9, input_seconds: 0}}}]);
+}
+
 writeFileSync(repo + "/test/golden.json", JSON.stringify({ cases }, null, 2) + "\n");
 console.log(cases.length, "cases");

@@ -41,8 +41,8 @@ export const VIDEO_PROFILES = {
   "MiniMax-H3": { resolutions: ["480P", "768P", "2K"], minDuration: 4, freeImages: 5 },
   "MiniMax-H3-Highspeed": { resolutions: ["480P", "768P"], minDuration: 4, freeImages: 5 },
   "MiniMax-H3-Lite": { resolutions: ["480P", "768P"], minDuration: 4, fixedReferenceRatio: true, freeImages: 5 },
-  "MiniMax-H3-Max": { resolutions: ["480P", "768P"], minDuration: 5, extra: true, freeImages: 2 },
-  "MiniMax-H3-Max-Turbo": { resolutions: ["480P", "768P"], minDuration: 5, extra: true, freeImages: 2, modes: true },
+  "MiniMax-H3-Max": { resolutions: ["480P", "768P", "1080P"], minDuration: 5, extra: true, freeImages: 2 },
+  "MiniMax-H3-Max-Turbo": { resolutions: ["480P", "768P", "1080P"], minDuration: 5, extra: true, freeImages: 2, modes: true },
   "MiniMax-H3-MG": { resolutions: ["768P", "2K"], minDuration: 4, freeImages: 9, modes: true },
   "MiniMax-H3-NC": { resolutions: ["480P", "768P"], minDuration: 4, fixedReferenceRatio: true, freeImages: 5 },
 };
@@ -54,7 +54,7 @@ export const FAST_VIDEO_MODELS = VIDEO_MODELS.filter(function (model) {
 const REGENERATION_FREE_IMAGES = 5;
 // A mapped upstream name the plugin does not list may render anything the
 // family renders, with the smallest free image allowance.
-const ANY_VIDEO_PROFILE = { resolutions: ["480P", "768P", "2K"], minDuration: 4, freeImages: 2 };
+const ANY_VIDEO_PROFILE = { resolutions: ["480P", "768P", "1080P", "2K"], minDuration: 4, freeImages: 2 };
 // H3-Context-IR and video regeneration run on MiniMax-H3 at MiniMax's own
 // prices; the gateway names them as MiniMax's price list does.
 export const CONTEXT_IR_MODEL = "MiniMax-H3-Context-IR";
@@ -101,7 +101,7 @@ export const H3_USAGE_SCHEMA = {
   input_video_seconds: INPUT_VIDEO_FIELD,
 };
 
-// H3-Highspeed, H3-Lite, H3-Max and H3-NC render 480P or 768P.
+// H3-Highspeed, H3-Lite and H3-NC render 480P or 768P.
 export const H3_FAST_USAGE_SCHEMA = Object.assign({}, H3_USAGE_SCHEMA, {
   resolution: { enum: ["480P", "768P"], description: RESOLUTION_DESCRIPTION },
 });
@@ -113,7 +113,10 @@ const VIDEO_MODE_FIELD = {
   description: { en: "Video task type", zh: "视频任务类型" },
   enumLabels: { standard: { en: "Text or image to video", zh: "文生或图生视频" }, reference: { en: "Reference to video", zh: "参考生视频" } },
 };
-export const H3_TURBO_USAGE_SCHEMA = Object.assign({}, H3_FAST_USAGE_SCHEMA, { video_mode: VIDEO_MODE_FIELD });
+export const H3_MAX_USAGE_SCHEMA = Object.assign({}, H3_USAGE_SCHEMA, {
+  resolution: { enum: ["480P", "768P", "1080P"], description: RESOLUTION_DESCRIPTION },
+});
+export const H3_TURBO_USAGE_SCHEMA = Object.assign({}, H3_MAX_USAGE_SCHEMA, { video_mode: VIDEO_MODE_FIELD });
 // H3-MG renders 768P or 2K.
 export const H3_MG_USAGE_SCHEMA = Object.assign({}, H3_USAGE_SCHEMA, {
   resolution: { enum: ["768P", "2K"], description: RESOLUTION_DESCRIPTION },
@@ -169,6 +172,7 @@ export const H3_FAST_EXAMPLES = [
   example("768P 5s · input video", H3_FACTS, { input_video_seconds: 15 }),
 ];
 export const H3_MAX_EXAMPLES = [
+  example("1080P 5s", H3_FACTS, { resolution: "1080P" }),
   example("480P 5s", H3_FACTS, { resolution: "480P" }),
   example("768P 5s", H3_FACTS, {}),
   example("768P 10s · 9 images", H3_FACTS, { seconds: 10, input_images: 9, billable_input_images: 7 }),
@@ -176,6 +180,7 @@ export const H3_MAX_EXAMPLES = [
 ];
 const MODE_FACTS = Object.assign({}, H3_FACTS, { video_mode: "standard" });
 export const H3_TURBO_EXAMPLES = [
+  example("1080P 5s", MODE_FACTS, { resolution: "1080P" }),
   example("480P 5s", MODE_FACTS, { resolution: "480P" }),
   example("768P 5s", MODE_FACTS, {}),
   example("768P 5s reference · 9 images", MODE_FACTS, { video_mode: "reference", input_images: 9, billable_input_images: 7 }),
@@ -214,7 +219,7 @@ export const meta = {
     "en": "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
     "zh": "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐"
   },
-  "version": "2.2.1",
+  "version": "2.3.0",
   "author": {
     "name": "ByAiden",
     "url": "https://github.com/ByAiden"
@@ -272,6 +277,7 @@ export const meta = {
       "enum": [
         "480P",
         "768P",
+        "1080P",
         "2K"
       ],
       "description": {
@@ -656,7 +662,8 @@ export const meta = {
         "resolution": {
           "enum": [
             "480P",
-            "768P"
+            "768P",
+            "1080P"
           ],
           "description": {
             "en": "Output video resolution",
@@ -689,6 +696,16 @@ export const meta = {
         }
       },
       "examples": [
+        {
+          "label": "1080P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "1080P",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 0
+          }
+        },
         {
           "label": "480P 5s",
           "facts": {
@@ -747,7 +764,8 @@ export const meta = {
         "resolution": {
           "enum": [
             "480P",
-            "768P"
+            "768P",
+            "1080P"
           ],
           "description": {
             "en": "Output video resolution",
@@ -800,6 +818,17 @@ export const meta = {
         }
       },
       "examples": [
+        {
+          "label": "1080P 5s",
+          "facts": {
+            "seconds": 5,
+            "resolution": "1080P",
+            "input_images": 0,
+            "billable_input_images": 0,
+            "input_video_seconds": 0,
+            "video_mode": "standard"
+          }
+        },
         {
           "label": "480P 5s",
           "facts": {
@@ -1488,7 +1517,7 @@ function h3Resolution(req, profile) {
   const raw = trimmed(metadata.resolution) || trimmed(req.resolution) || trimmed(req.size);
   if (!raw) return "768P";
   const value = raw.toUpperCase();
-  const resolution = value.includes("2K") ? "2K" : value.includes("768") ? "768P" : value.includes("480") ? "480P" : "";
+  const resolution = value.includes("2K") ? "2K" : value.includes("1080") ? "1080P" : value.includes("768") ? "768P" : value.includes("480") ? "480P" : "";
   if (!profile.resolutions.includes(resolution)) throw new Error(profile.name + " resolution must be " + profile.resolutions.join(" or "));
   return resolution;
 }
@@ -2156,6 +2185,10 @@ function mediaSubmitRequest(ctx) {
   }
   const profile = videoProfile(model, ctx.model);
   const h3 = h3Request(req, profile);
+  const requested = req.vendorBody ? trimmed(req.vendorBody.resolution).toUpperCase() : h3.resolution;
+  if (requested === "1080P" && !viaGateway(ctx) && /^https?:\/\/api\.(?:minimaxi\.com|minimax\.cn|minimax\.chat)(?:[/:]|$)/i.test(ctx.baseUrl)) {
+    throw new Error("1080P requires the MiniMax international API (https://api.minimax.io)");
+  }
   const content = h3.content;
   let body;
   if (req.vendorBody) body = Object.assign({}, req.vendorBody, { model: model });

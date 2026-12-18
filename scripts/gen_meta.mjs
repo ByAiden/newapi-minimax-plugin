@@ -26,7 +26,7 @@ function profile(models, schema, examples) {
 const usageSchema = Object.assign(
   {},
   p.H3_USAGE_SCHEMA,
-  { resolution: { enum: ["480P", "768P", "2K"], description: p.H3_USAGE_SCHEMA.resolution.description } },
+  { resolution: { enum: ["480P", "768P", "1080P", "2K"], description: p.H3_USAGE_SCHEMA.resolution.description } },
   p.IMAGE_USAGE_SCHEMA,
   p.CONTEXT_IR_USAGE_SCHEMA,
   p.MUSIC_USAGE_SCHEMA,
@@ -46,7 +46,7 @@ const manifest = {
     en: "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
     zh: "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐",
   },
-  version: "2.2.1",
+  version: "2.3.0",
   author: author,
   website: "https://platform.minimax.io/docs/api-reference/api-overview",
   baseUrl: "https://api.minimaxi.com",
@@ -63,7 +63,7 @@ const manifest = {
   usageProfiles: [
     profile(["MiniMax-H3"], p.H3_USAGE_SCHEMA, p.H3_EXAMPLES),
     profile(p.FAST_VIDEO_MODELS.filter((model) => !OWN_PROFILE.includes(model)), p.H3_FAST_USAGE_SCHEMA, p.H3_FAST_EXAMPLES),
-    profile(["MiniMax-H3-Max"], p.H3_FAST_USAGE_SCHEMA, p.H3_MAX_EXAMPLES),
+    profile(["MiniMax-H3-Max"], p.H3_MAX_USAGE_SCHEMA, p.H3_MAX_EXAMPLES),
     profile(["MiniMax-H3-Max-Turbo"], p.H3_TURBO_USAGE_SCHEMA, p.H3_TURBO_EXAMPLES),
     profile(["MiniMax-H3-MG"], p.H3_MG_USAGE_SCHEMA, p.H3_MG_EXAMPLES),
     profile([p.CONTEXT_IR_MODEL], p.CONTEXT_IR_USAGE_SCHEMA, p.CONTEXT_IR_EXAMPLES),

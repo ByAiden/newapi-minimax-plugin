@@ -3093,6 +3093,655 @@
         "input_video_seconds": 0,
         "billable_input_images": 3
       }
+    },
+    {
+      "name": "MiniMax-H3-Max 1080P submit",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 5,
+              "resolution": "1080P"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-Max",
+          "upstreamModel": "MiniMax-H3-Max",
+          "baseUrl": "https://api.minimax.io",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimax.io/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-H3-Max",
+          "content": [
+            {
+              "type": "text",
+              "text": "x"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/0.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/1.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/2.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/3.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/4.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/5.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/6.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/7.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/8.png"
+              },
+              "role": "reference_image"
+            }
+          ],
+          "duration": 5,
+          "resolution": "1080P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-H3-Max 1080P reserve",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 5,
+              "resolution": "1080P"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-Max",
+          "upstreamModel": "MiniMax-H3-Max",
+          "baseUrl": "https://api.minimax.io",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "resolution": "1080P",
+        "input_images": 9,
+        "billable_input_images": 7,
+        "input_video_seconds": 0
+      }
+    },
+    {
+      "name": "MiniMax-H3-Max 1080P settle",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "model": "MiniMax-H3-Max",
+          "upstreamModel": "MiniMax-H3-Max"
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "task": {
+            "status": "succeeded",
+            "resolution": "1080P",
+            "usage": {
+              "output_seconds": 5,
+              "input_image_count": 9,
+              "input_seconds": 0
+            }
+          }
+        }
+      ],
+      "expected": {
+        "resolution": "1080P",
+        "seconds": 5,
+        "input_images": 9,
+        "input_video_seconds": 0,
+        "billable_input_images": 7
+      }
+    },
+    {
+      "name": "MiniMax-H3-Max-Turbo 1080P submit",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max-Turbo",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max-Turbo",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 5,
+              "resolution": "1080P"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-Max-Turbo",
+          "upstreamModel": "MiniMax-H3-Max-Turbo",
+          "baseUrl": "https://api.minimax.io",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimax.io/v2/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-H3-Max-Turbo",
+          "content": [
+            {
+              "type": "text",
+              "text": "x"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/0.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/1.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/2.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/3.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/4.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/5.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/6.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/7.png"
+              },
+              "role": "reference_image"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://img.example/8.png"
+              },
+              "role": "reference_image"
+            }
+          ],
+          "duration": 5,
+          "resolution": "1080P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-H3-Max-Turbo 1080P reserve",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-H3-Max-Turbo",
+            "vendorBody": {
+              "model": "MiniMax-H3-Max-Turbo",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/0.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/1.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/2.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/3.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/4.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/5.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/6.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/7.png"
+                  },
+                  "role": "reference_image"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "https://img.example/8.png"
+                  },
+                  "role": "reference_image"
+                }
+              ],
+              "duration": 5,
+              "resolution": "1080P"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-H3-Max-Turbo",
+          "upstreamModel": "MiniMax-H3-Max-Turbo",
+          "baseUrl": "https://api.minimax.io",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 5,
+        "resolution": "1080P",
+        "input_images": 9,
+        "billable_input_images": 7,
+        "input_video_seconds": 0,
+        "video_mode": "reference"
+      }
+    },
+    {
+      "name": "MiniMax-H3-Max-Turbo 1080P settle",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "model": "MiniMax-H3-Max-Turbo",
+          "upstreamModel": "MiniMax-H3-Max-Turbo"
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "task": {
+            "status": "succeeded",
+            "resolution": "1080P",
+            "usage": {
+              "output_seconds": 5,
+              "input_image_count": 9,
+              "input_seconds": 0
+            }
+          }
+        }
+      ],
+      "expected": {
+        "resolution": "1080P",
+        "seconds": 5,
+        "input_images": 9,
+        "input_video_seconds": 0,
+        "billable_input_images": 7
+      }
     }
   ]
 }
