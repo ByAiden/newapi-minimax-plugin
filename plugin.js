@@ -1,7 +1,8 @@
 // MiniMax on one channel: text (OpenAI Chat Completions, Responses and
 // Anthropic Messages, passed through), speech and transcription (converted from
 // the OpenAI audio endpoints), MiniMax-H3 video tasks (generation,
-// H3-Context-IR, regeneration, cancel and delete), MiniMax-H3-Image generation,
+// H3-Context-IR, regeneration, cancel and delete), the older Hailuo, T2V-01 and
+// I2V-01 video models on MiniMax's /v1 video API, MiniMax-H3-Image generation,
 // editing and prompt enhancement, and music generation. A channel set to the
 // OpenAI-compatible relay upstream type sends text, speech, transcription and
 // image generation to a relay that speaks OpenAI's API instead.
@@ -52,6 +53,25 @@ export const FAST_VIDEO_MODELS = VIDEO_MODELS.filter(function (model) {
 });
 // Regeneration runs on MiniMax-H3 and has its free images.
 const REGENERATION_FREE_IMAGES = 5;
+// The older video models MiniMax keeps on its /v1 video API, by what each
+// takes (platform.minimax.io/docs/api-reference/video-generation-t2v, -i2v and
+// -fl2v). combos: the durations in seconds per resolution, the first resolution
+// being MiniMax's default. image: whether a first frame is refused, optional or
+// required. lastFrame: first and last frame generation. frameOnly: resolutions
+// of image to video with a first frame alone.
+export const LEGACY_VIDEO_PROFILES = {
+  "MiniMax-Hailuo-2.3": { combos: { "768P": [6, 10], "1080P": [6] }, image: "optional", pretreatment: true },
+  "MiniMax-Hailuo-2.3-Fast": { combos: { "768P": [6, 10], "1080P": [6] }, image: "required", pretreatment: true },
+  "MiniMax-Hailuo-02": { combos: { "768P": [6, 10], "1080P": [6], "512P": [6, 10] }, image: "optional", lastFrame: true, frameOnly: ["512P"], pretreatment: true },
+  "T2V-01": { combos: { "720P": [6] }, image: "none" },
+  "T2V-01-Director": { combos: { "720P": [6] }, image: "none" },
+  "I2V-01": { combos: { "720P": [6] }, image: "required" },
+  "I2V-01-Director": { combos: { "720P": [6] }, image: "required" },
+  "I2V-01-live": { combos: { "720P": [6] }, image: "required" },
+};
+export const LEGACY_VIDEO_MODELS = Object.keys(LEGACY_VIDEO_PROFILES);
+// A mapped upstream name neither family lists, on the /v1 route.
+const ANY_LEGACY_PROFILE = { combos: { "768P": [6, 10], "1080P": [6], "720P": [6], "512P": [6, 10] }, image: "optional", lastFrame: true, frameOnly: ["512P"], pretreatment: true };
 // A mapped upstream name the plugin does not list may render anything the
 // family renders, with the smallest free image allowance.
 const ANY_VIDEO_PROFILE = { resolutions: ["480P", "768P", "1080P", "2K"], minDuration: 4, freeImages: 2 };
@@ -67,7 +87,7 @@ export const SPEECH_MODELS = ["speech-2.8-hd", "speech-2.8-turbo", "speech-2.6-h
 export const TRANSCRIPTION_MODELS = ["asr-1.0"];
 
 // Models served by the task part (each has a usage profile).
-export const TASK_MODELS = VIDEO_MODELS.concat([CONTEXT_IR_MODEL, REGENERATION_MODEL], IMAGE_MODELS, MUSIC_MODELS);
+export const TASK_MODELS = VIDEO_MODELS.concat([CONTEXT_IR_MODEL, REGENERATION_MODEL], IMAGE_MODELS, MUSIC_MODELS, LEGACY_VIDEO_MODELS);
 // Models the vendor's /v1/models leaves out; Fetch models adds them.
 export const MEDIA_MODELS = TASK_MODELS.concat(SPEECH_MODELS, TRANSCRIPTION_MODELS);
 export const MODEL_IDS = TEXT_MODELS.concat(MEDIA_MODELS);
@@ -147,6 +167,18 @@ export const REGENERATION_USAGE_SCHEMA = {
   input_video_seconds: INPUT_VIDEO_FIELD,
 };
 
+// The older video models are priced per video by resolution and duration, with
+// the fields new-api's hailuo plugin declares for them, so one model-level
+// expression suits both plugins. The 01 models render 720P for 6 seconds only.
+function legacyUsageSchema(resolutions) {
+  const schema = { seconds: VIDEO_SECONDS_FIELD };
+  if (resolutions) schema.resolution = { enum: resolutions, description: RESOLUTION_DESCRIPTION };
+  return schema;
+}
+export const HAILUO_23_USAGE_SCHEMA = legacyUsageSchema(["768P", "1080P"]);
+export const HAILUO_02_USAGE_SCHEMA = legacyUsageSchema(["512P", "768P", "1080P"]);
+export const VIDEO_01_USAGE_SCHEMA = legacyUsageSchema(null);
+
 export const MUSIC_USAGE_SCHEMA = {
   music_tracks: { type: "number", unit: "count", description: { en: "Music track unit price", zh: "音乐单曲单价" } },
 };
@@ -207,6 +239,16 @@ export const REGENERATION_EXAMPLES = [
   example("2K 5s · input video", REGENERATION_FACTS, { input_video_seconds: 15 }),
 ];
 export const MUSIC_EXAMPLES = [example("one song", {}, { music_tracks: 1 })];
+export const HAILUO_23_EXAMPLES = [
+  example("768P 6s", {}, { seconds: 6, resolution: "768P" }),
+  example("768P 10s", {}, { seconds: 10, resolution: "768P" }),
+  example("1080P 6s", {}, { seconds: 6, resolution: "1080P" }),
+];
+export const HAILUO_02_EXAMPLES = [
+  example("512P 6s", {}, { seconds: 6, resolution: "512P" }),
+  example("512P 10s", {}, { seconds: 10, resolution: "512P" }),
+].concat(HAILUO_23_EXAMPLES);
+export const VIDEO_01_EXAMPLES = [example("720P 6s", {}, { seconds: 6 })];
 
 // The marketplace and the gateway read this manifest without running the plugin,
 // so it is a plain literal (scripts/gen_meta.mjs writes it from the constants above).
@@ -216,10 +258,10 @@ export const meta = {
   "name": "MiniMax",
   "icon": "Minimax.Color",
   "description": {
-    "en": "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
-    "zh": "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐"
+    "en": "MiniMax text, speech, transcription, video, H3-Image and music on one channel",
+    "zh": "一个渠道接入 MiniMax 文本、语音合成、语音识别、视频、H3-Image 图片与音乐"
   },
-  "version": "2.3.0",
+  "version": "2.4.0",
   "author": {
     "name": "ByAiden",
     "url": "https://github.com/ByAiden"
@@ -251,6 +293,14 @@ export const meta = {
     "music-3.0",
     "music-2.6",
     "music-cover",
+    "MiniMax-Hailuo-2.3",
+    "MiniMax-Hailuo-2.3-Fast",
+    "MiniMax-Hailuo-02",
+    "T2V-01",
+    "T2V-01-Director",
+    "I2V-01",
+    "I2V-01-Director",
+    "I2V-01-live",
     "speech-2.8-hd",
     "speech-2.8-turbo",
     "speech-2.6-hd",
@@ -276,6 +326,7 @@ export const meta = {
     "resolution": {
       "enum": [
         "480P",
+        "512P",
         "768P",
         "1080P",
         "2K"
@@ -391,6 +442,24 @@ export const meta = {
       "label": "H3 768P 5s",
       "facts": {
         "seconds": 5,
+        "resolution": "768P",
+        "input_images": 0,
+        "billable_input_images": 0,
+        "input_video_seconds": 0,
+        "image_input_text_tokens": 0,
+        "image_input_image_tokens": 0,
+        "image_output_tokens": 0,
+        "image_count": 0,
+        "context_ir_input_tokens": 0,
+        "context_ir_output_tokens": 0,
+        "music_tracks": 0,
+        "video_mode": "standard"
+      }
+    },
+    {
+      "label": "Hailuo 768P 6s",
+      "facts": {
+        "seconds": 6,
         "resolution": "768P",
         "input_images": 0,
         "billable_input_images": 0,
@@ -1192,6 +1261,280 @@ export const meta = {
           }
         }
       ]
+    },
+    {
+      "models": [
+        "MiniMax-Hailuo-2.3"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "768P",
+            "1080P"
+          ],
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "768P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "768P"
+          }
+        },
+        {
+          "label": "768P 10s",
+          "facts": {
+            "seconds": 10,
+            "resolution": "768P"
+          }
+        },
+        {
+          "label": "1080P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "1080P"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "MiniMax-Hailuo-2.3-Fast"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "768P",
+            "1080P"
+          ],
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "768P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "768P"
+          }
+        },
+        {
+          "label": "768P 10s",
+          "facts": {
+            "seconds": 10,
+            "resolution": "768P"
+          }
+        },
+        {
+          "label": "1080P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "1080P"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "MiniMax-Hailuo-02"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        },
+        "resolution": {
+          "enum": [
+            "512P",
+            "768P",
+            "1080P"
+          ],
+          "description": {
+            "en": "Output video resolution",
+            "zh": "输出视频分辨率"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "512P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "512P"
+          }
+        },
+        {
+          "label": "512P 10s",
+          "facts": {
+            "seconds": 10,
+            "resolution": "512P"
+          }
+        },
+        {
+          "label": "768P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "768P"
+          }
+        },
+        {
+          "label": "768P 10s",
+          "facts": {
+            "seconds": 10,
+            "resolution": "768P"
+          }
+        },
+        {
+          "label": "1080P 6s",
+          "facts": {
+            "seconds": 6,
+            "resolution": "1080P"
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "T2V-01"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "720P 6s",
+          "facts": {
+            "seconds": 6
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "T2V-01-Director"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "720P 6s",
+          "facts": {
+            "seconds": 6
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "I2V-01"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "720P 6s",
+          "facts": {
+            "seconds": 6
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "I2V-01-Director"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "720P 6s",
+          "facts": {
+            "seconds": 6
+          }
+        }
+      ]
+    },
+    {
+      "models": [
+        "I2V-01-live"
+      ],
+      "schema": {
+        "seconds": {
+          "type": "number",
+          "unit": "second",
+          "description": {
+            "en": "Video generation unit price",
+            "zh": "视频生成单价"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "720P 6s",
+          "facts": {
+            "seconds": 6
+          }
+        }
+      ]
     }
   ],
   "routes": [
@@ -1216,6 +1559,37 @@ export const meta = {
       "path": "/v2/query/video_generation/:task_id",
       "type": "query",
       "render": "h3TaskStatus"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/video_generation",
+      "type": "submit",
+      "decode": "createLegacyTask",
+      "render": "taskCreated",
+      "models": [
+        "MiniMax-Hailuo-2.3",
+        "MiniMax-Hailuo-2.3-Fast",
+        "MiniMax-Hailuo-02",
+        "T2V-01",
+        "T2V-01-Director",
+        "I2V-01",
+        "I2V-01-Director",
+        "I2V-01-live"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/query/video_generation",
+      "type": "query",
+      "taskIdParam": "task_id",
+      "render": "legacyTaskStatus"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/files/retrieve",
+      "type": "query",
+      "taskIdParam": "file_id",
+      "render": "legacyFile"
     },
     {
       "method": "DELETE",
@@ -1303,7 +1677,15 @@ export const meta = {
         "MiniMax-H3-Max",
         "MiniMax-H3-Max-Turbo",
         "MiniMax-H3-MG",
-        "MiniMax-H3-NC"
+        "MiniMax-H3-NC",
+        "MiniMax-Hailuo-2.3",
+        "MiniMax-Hailuo-2.3-Fast",
+        "MiniMax-Hailuo-02",
+        "T2V-01",
+        "T2V-01-Director",
+        "I2V-01",
+        "I2V-01-Director",
+        "I2V-01-live"
       ]
     },
     {
@@ -1315,7 +1697,15 @@ export const meta = {
         "MiniMax-H3-Max",
         "MiniMax-H3-Max-Turbo",
         "MiniMax-H3-MG",
-        "MiniMax-H3-NC"
+        "MiniMax-H3-NC",
+        "MiniMax-Hailuo-2.3",
+        "MiniMax-Hailuo-2.3-Fast",
+        "MiniMax-Hailuo-02",
+        "T2V-01",
+        "T2V-01-Director",
+        "I2V-01",
+        "I2V-01-Director",
+        "I2V-01-live"
       ]
     },
     {
@@ -1733,6 +2123,216 @@ function h3APIError(body) {
 }
 
 // ---------------------------------------------------------------------------
+// The older video models on MiniMax's /v1 video API
+
+// Marks a request of the native /v1 route, whose model may be a channel alias.
+const LEGACY_KIND = "v1_video";
+const LEGACY_DEFAULT_DURATION = 6;
+const LEGACY_MAX_PROMPT_CHARS = 2000;
+const LEGACY_FRAME_FIELDS = ["first_frame_image", "last_frame_image"];
+const LEGACY_OPTION_FIELDS = ["prompt_optimizer", "fast_pretreatment", "aigc_watermark"];
+const LEGACY_BODY_FIELDS = ["model", "prompt", "duration", "resolution"].concat(LEGACY_FRAME_FIELDS, LEGACY_OPTION_FIELDS);
+// Fields of other MiniMax video APIs that would change the video if dropped.
+const LEGACY_REFUSED_FIELDS = ["subject_reference", "content", "reference_image", "reference_images", "reference_video", "reference_audio", "extra", "ratio"];
+const LEGACY_FIELDS_AT_TOP = LEGACY_FRAME_FIELDS.concat(LEGACY_OPTION_FIELDS, LEGACY_REFUSED_FIELDS, ["callback_url"]);
+// Only the start is matched: a data URL may hold 20 MB of Base64.
+const LEGACY_IMAGE = /^(https?:\/\/|data:image\/(jpeg|jpg|png|webp);base64,)\S/i;
+
+// The rules of the first listed video model among the names, the channel's
+// upstream name first; null when that is an H3 model or none is listed.
+function legacyProfile() {
+  for (let i = 0; i < arguments.length; i++) {
+    const name = trimmed(arguments[i]);
+    if (own(LEGACY_VIDEO_PROFILES, name)) return Object.assign({ name: name }, LEGACY_VIDEO_PROFILES[name]);
+    if (own(VIDEO_PROFILES, name)) return null;
+  }
+  return null;
+}
+
+// Whether a request or a persisted task runs on the /v1 video API. Submitted
+// tasks say so in their state, so an unlisted mapped name still polls there.
+function legacyTask(ctx) {
+  const kind = taskKind(ctx);
+  if (kind === LEGACY_KIND) return true;
+  if (kind !== "media" || imageTask(ctx || {})) return false;
+  if ((plainObject(ctx && ctx.state) || {}).api === "v1") return true;
+  return legacyProfile(ctx && ctx.upstreamModel, ctx && ctx.model) !== null;
+}
+
+// "1080p", "1080" and "1920x1080" all mean 1080P.
+function legacyResolution(raw) {
+  const text = trimmed(raw).toUpperCase();
+  const level = /^(\d+)P?$/.exec(text);
+  if (level) return level[1] + "P";
+  const size = /^(\d+)[X*](\d+)$/.exec(text);
+  return size ? Math.min(Number(size[1]), Number(size[2])) + "P" : text;
+}
+
+function legacyOption(value, key) {
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  throw new Error(key + " must be true or false");
+}
+
+function legacyImage(value, key) {
+  if (plainObject(value) && typeof value.__fileRef === "string") return value;
+  if (typeof value !== "string" || !LEGACY_IMAGE.test(value.trim())) throw new Error(key + " must be an HTTP(S) URL or a data:image/<jpeg, png or webp>;base64 URL");
+  return value.trim();
+}
+
+// MiniMax's fields from an OpenAI-style request: they may stand in metadata or
+// at the top level, frame images also in images.
+function legacyFields(req) {
+  const metadata = present(req.metadata) ? plainObject(req.metadata) : {};
+  if (!metadata) throw new Error("metadata must be an object");
+  const pick = function (key) {
+    return present(metadata[key]) ? metadata[key] : req[key];
+  };
+  refuseCallback({ callback_url: pick("callback_url") });
+  for (const key of LEGACY_REFUSED_FIELDS) {
+    if (present(pick(key)) && pick(key) !== "") throw new Error(key + " is not supported by MiniMax's Hailuo, T2V-01 and I2V-01 models");
+  }
+  const fields = { prompt: req.prompt, duration: req.duration, resolution: trimmed(metadata.resolution) || trimmed(req.resolution) || trimmed(req.size) };
+  for (const key of LEGACY_FRAME_FIELDS.concat(LEGACY_OPTION_FIELDS)) fields[key] = pick(key);
+  const images = h3MediaList(req, "images");
+  if (images.length > 2) throw new Error("images takes at most 2 frame images, the first and the last frame");
+  if (!present(fields.first_frame_image) && !present(fields.last_frame_image)) {
+    fields.first_frame_image = images[0];
+    fields.last_frame_image = images[1];
+  } else if (
+    images.some(function (image) {
+      return trimmed(image) !== trimmed(fields.first_frame_image) && trimmed(image) !== trimmed(fields.last_frame_image);
+    })
+  ) {
+    throw new Error("send the frame images either in images or as first_frame_image and last_frame_image");
+  }
+  return fields;
+}
+
+// The /v1 body of a request, checked against what the model takes. The
+// duration and resolution the price depends on are always sent.
+function legacyBody(profile, fields) {
+  const prompt = stringField(fields, "prompt");
+  if (codePoints(prompt) > LEGACY_MAX_PROMPT_CHARS) throw new Error("prompt must be at most " + LEGACY_MAX_PROMPT_CHARS + " characters");
+  const first = present(fields.first_frame_image) && fields.first_frame_image !== "" ? legacyImage(fields.first_frame_image, "first_frame_image") : "";
+  const last = present(fields.last_frame_image) && fields.last_frame_image !== "" ? legacyImage(fields.last_frame_image, "last_frame_image") : "";
+  if (profile.image === "none" && (first || last)) throw new Error(profile.name + " makes videos from text only and takes no image");
+  if (last && !profile.lastFrame) throw new Error(profile.name + " does not support a last frame image; MiniMax-Hailuo-02 does");
+  if (profile.image === "required" && !first) throw new Error(profile.name + " makes videos from an image and requires a first frame image");
+  if (!prompt && !first && !last) throw new Error("prompt is required");
+  const allowed = Object.keys(profile.combos).filter(function (resolution) {
+    return !(profile.frameOnly || []).includes(resolution) || (first && !last);
+  });
+  const resolution = legacyResolution(fields.resolution) || allowed[0];
+  if (!allowed.includes(resolution)) {
+    const hint = own(profile.combos, resolution) ? "; " + resolution + " needs a first frame image and no last frame image" : "";
+    throw new Error(profile.name + " resolution must be " + allowed.join(" or ") + hint);
+  }
+  const duration = !present(fields.duration) || fields.duration === "" ? LEGACY_DEFAULT_DURATION : fields.duration;
+  const durations = profile.combos[resolution];
+  if (!durations.includes(duration)) throw new Error(profile.name + " duration must be " + durations.join(" or ") + " seconds at " + resolution);
+  const body = { model: profile.name };
+  if (prompt) body.prompt = prompt;
+  if (first) body.first_frame_image = first;
+  if (last) body.last_frame_image = last;
+  body.duration = duration;
+  body.resolution = resolution;
+  for (const key of LEGACY_OPTION_FIELDS) {
+    if (present(fields[key]) && fields[key] !== "") body[key] = legacyOption(fields[key], key);
+  }
+  if (present(body.fast_pretreatment) && (!profile.pretreatment || last)) {
+    throw new Error("fast_pretreatment is supported by MiniMax-Hailuo-2.3, MiniMax-Hailuo-2.3-Fast and MiniMax-Hailuo-02 only, without a last frame image");
+  }
+  return body;
+}
+
+function legacyRequest(ctx) {
+  const req = ctx.requestBody || {};
+  let profile = legacyProfile(ctx.upstreamModel, ctx.model);
+  if (!profile) {
+    const name = trimmed(ctx.upstreamModel) || trimmed(ctx.model);
+    if (own(VIDEO_PROFILES, name)) throw new Error(name + " is not served by /v1/video_generation; use /v2/video_generation");
+    profile = Object.assign({ name: name }, ANY_LEGACY_PROFILE);
+  }
+  const body = legacyBody(profile, req.kind === LEGACY_KIND ? req.vendorBody || {} : legacyFields(req));
+  return { body: body, action: body.first_frame_image || body.last_frame_image ? "image_to_video" : "text_to_video" };
+}
+
+function legacySubmitRequest(ctx) {
+  const request = legacyRequest(ctx);
+  return {
+    url: apiRoot(ctx) + "/v1/video_generation",
+    method: "POST",
+    headers: authHeaders(ctx),
+    body: Object.assign({}, request.body, { model: trimmed(ctx.upstreamModel) || trimmed(ctx.model) }),
+    action: request.action,
+  };
+}
+
+// /v1 answers HTTP 200 with its error in base_resp.
+function legacySubmitResponse(resp) {
+  const body = plainObject(resp.body) || {};
+  const apiError = h3APIError(body);
+  if (apiError) throw new Error(apiError.message);
+  const error = baseRespError(body);
+  if (error) throw new Error(error);
+  const taskId = trimmed(body.task_id);
+  if (!taskId) throw new Error("missing task_id");
+  return { taskId: taskId, taskData: body, state: { api: "v1" } };
+}
+
+// MiniMax charges the requested resolution and duration, so the reservation is
+// the final usage. The facts fit the usage profile of the model the gateway
+// prices: the client's when the plugin lists it.
+function legacyUsage(ctx) {
+  const body = legacyRequest(ctx).body;
+  if (ctx.usagePurpose === "billing_ratios") return null;
+  const facts = { seconds: body.duration, resolution: body.resolution };
+  if (own(VIDEO_PROFILES, trimmed(ctx.model))) return Object.assign(zeroFacts(trimmed(ctx.model)), facts);
+  const priced = legacyProfile(ctx.model, ctx.upstreamModel);
+  if (priced && Object.keys(priced.combos).length === 1) delete facts.resolution;
+  return facts;
+}
+
+const LEGACY_STATUSES = { Preparing: "QUEUED", Queueing: "QUEUED", Processing: "IN_PROGRESS", Success: "SUCCESS", Fail: "FAILURE" };
+// Query errors about the task itself: sensitive input or output, a task
+// MiniMax does not know. Any other (rate limit, key, server) says nothing about
+// the task and is tried again.
+const LEGACY_FINAL_CODES = [1026, 1027, 2013];
+
+function legacyTaskResult(body) {
+  const base = plainObject(plainObject(body) ? body.base_resp : null) || {};
+  const error = baseRespError(body);
+  const failed = plainObject(body) && body.status === "Fail";
+  if (error && !failed) {
+    if (!LEGACY_FINAL_CODES.includes(Number(base.status_code))) throw new Error(error);
+    return { code: Number(base.status_code), status: "FAILURE", progress: "100%", reason: error };
+  }
+  const value = plainObject(body) ? trimmed(body.status) : "";
+  const status = own(LEGACY_STATUSES, value) ? LEGACY_STATUSES[value] : "";
+  if (!status) return { status: "UNKNOWN", reason: "unrecognized status: " + value };
+  if (status === "SUCCESS" && !trimmed(body.file_id)) return { status: "UNKNOWN", reason: "MiniMax reported success without a file_id" };
+  const result = { code: 0, status: status, progress: status === "QUEUED" ? "30%" : status === "IN_PROGRESS" ? "50%" : "100%" };
+  if (status === "FAILURE") result.reason = error || "task failed";
+  return result;
+}
+
+// The file of a finished /v1 task, "" for any other reply.
+function legacyFileId(data) {
+  const body = plainObject(artifactData({ data: data })) || {};
+  return h3QueryTask(body) ? "" : trimmed(body.file_id);
+}
+
+// Whether a stored reply is a /v1 query reply. Presenters see no model name,
+// and before its first poll a task holds only the create reply, which does not
+// tell the two APIs apart: both query routes answer such a task, since a 404
+// would make a gateway in front give it up.
+function legacyReply(data) {
+  const body = plainObject(data) || {};
+  return !h3QueryTask(body) && (typeof body.status === "string" || Boolean(trimmed(body.file_id)));
+}
+
+// ---------------------------------------------------------------------------
 // MiniMax-H3-Image
 
 const IMAGE_MAX_PROMPT_CHARS = 32000;
@@ -2142,6 +2742,7 @@ const mediaNative = {
   // task holds the create reply, {task_id}, which is not part of it.
   h3TaskStatus: function (ctx, task) {
     const view = taskView(task);
+    if (legacyReply(view.data)) throw new Error("artifact_not_found");
     const data = plainObject(view.data) || {};
     if (h3APIError(data)) return { error: scrubbed(data.error) };
     const current = h3QueryTask(data);
@@ -2278,6 +2879,13 @@ function mediaUsageOnSubmit(ctx, body) {
 export function buildQueryRequest(ctx) {
   // Polling carries no relay info; the host fills these identities from the
   // persisted task properties.
+  if (legacyTask(ctx)) {
+    return {
+      url: apiRoot(ctx) + "/v1/query/video_generation?task_id=" + encodeURIComponent(ctx.taskId),
+      method: "GET",
+      headers: { Accept: "application/json", Authorization: "Bearer " + ctx.apiKey },
+    };
+  }
   return {
     url: apiRoot(ctx) + "/v2/query/video_generation/" + encodeURIComponent(ctx.taskId),
     method: "GET",
@@ -2291,6 +2899,7 @@ export function parseTaskResult(ctx, body) {
     if (apiError.statusCode === 408 || apiError.statusCode === 429 || apiError.statusCode >= 500) throw new Error(apiError.message);
     return { code: apiError.statusCode, status: "FAILURE", progress: "100%", reason: apiError.message };
   }
+  if (legacyTask(ctx)) return legacyTaskResult(body);
   const task = h3QueryTask(body);
   if (!task) return { status: "UNKNOWN", reason: "missing task in MiniMax reply" };
   const statuses = { queued: "QUEUED", running: "IN_PROGRESS", succeeded: "SUCCESS", failed: "FAILURE", cancelled: "FAILURE" };
@@ -2328,7 +2937,7 @@ function hasVideo(ctx) {
 
 export function listArtifacts(task) {
   if (task.status !== "SUCCESS") return [];
-  return hasVideo(task) ? [{ key: "video", type: "video", mimeType: "video/mp4" }] : [];
+  return hasVideo(task) || legacyFileId(task.data) ? [{ key: "video", type: "video", mimeType: "video/mp4" }] : [];
 }
 
 
@@ -2423,6 +3032,11 @@ export const protocols = {
       else if (Object.prototype.hasOwnProperty.call(req, "duration")) requestBody.duration = req.duration;
       if (Object.prototype.hasOwnProperty.call(req, "size")) requestBody.size = req.size;
       else if (Object.prototype.hasOwnProperty.call(req, "resolution")) requestBody.size = req.resolution;
+      if (legacyProfile(ctx.upstreamModel, model)) {
+        for (const key of LEGACY_FIELDS_AT_TOP) if (present(req[key])) requestBody[key] = req[key];
+        if (present(requestBody.duration)) requestBody.duration = Number(requestBody.duration);
+        return { kind: "submit", model: model, action: legacyRequest({ model: model, upstreamModel: ctx.upstreamModel, requestBody: requestBody }).action, requestBody: requestBody };
+      }
       const profile = videoProfile(ctx.upstreamModel, model);
       const content = h3Request(requestBody, profile).content;
       h3Extra(metadata, profile);
@@ -2536,6 +3150,11 @@ protocols.openai_video = {
     // vendorBody carries a native request's own body; clients of this protocol cannot set it.
     delete req.vendorBody;
     const requestBody = Object.assign({}, req, { model: ctx.model });
+    if (legacyProfile(ctx.upstreamModel, ctx.model)) {
+      delete requestBody.kind;
+      return { kind: "submit", model: ctx.model, action: legacyRequest({ model: ctx.model, upstreamModel: ctx.upstreamModel, requestBody: requestBody }).action, requestBody: requestBody };
+    }
+    if (requestBody.kind === LEGACY_KIND) delete requestBody.kind;
     const profile = videoProfile(ctx.upstreamModel, ctx.model);
     const content = h3Request(requestBody, profile).content;
     h3Extra(requestBody.metadata || {}, profile);
@@ -2566,6 +3185,9 @@ const H3_METADATA_FIELDS = ["aigc_watermark"];
 
 // The /v2 and image error types by HTTP status.
 const ERROR_TYPES = { 401: "authorized_error", 402: "insufficient_balance_error", 403: "authorized_error", 422: "unprocessable_entity_error", 429: "rate_limit_error" };
+
+// MiniMax's /v1 error codes by HTTP status (api-reference/errorcode).
+const LEGACY_ERROR_CODES = { 400: 2013, 401: 1004, 402: 1008, 403: 1004, 404: 2013, 413: 2013, 422: 2013, 429: 1002 };
 
 function fail(message) {
   throw new Error(message);
@@ -2910,6 +3532,54 @@ export const native = Object.assign({}, mediaNative, {
     const model = body.model.trim();
     return { kind: "submit", model: model, action: "music_generation", requestBody: { kind: "music", model: model, musicBody: musicBody(model, body) } };
   },
+  // POST /v1/video_generation: MiniMax's own body for the older video models.
+  createLegacyTask: function (ctx) {
+    const body = jsonBody(ctx);
+    refuseCallback(body);
+    onlyFields(body, LEGACY_BODY_FIELDS);
+    const model = body.model.trim();
+    for (const key of LEGACY_FRAME_FIELDS) if (present(body[key]) && typeof body[key] !== "string") fail(key + " must be a string");
+    const requestBody = { kind: LEGACY_KIND, model: model, vendorBody: body };
+    return { kind: "submit", model: model, action: legacyRequest({ model: model, requestBody: requestBody }).action, requestBody: requestBody };
+  },
+  // GET /v1/query/video_generation?task_id=: MiniMax's query reply under the
+  // gateway's task id, which is also the file id /v1/files/retrieve takes.
+  legacyTaskStatus: function (ctx, task) {
+    const view = taskView(task);
+    const data = plainObject(view.data) || {};
+    if (h3QueryTask(data)) fail("artifact_not_found");
+    const base = plainObject(data.base_resp) || {};
+    const reply = { task_id: view.task_id };
+    if (view.status === "FAILURE") reply.status = "Fail";
+    else if (view.status === "SUCCESS") reply.status = "Success";
+    else reply.status = own(LEGACY_STATUSES, trimmed(data.status)) ? trimmed(data.status) : view.status === "IN_PROGRESS" ? "Processing" : "Queueing";
+    if (reply.status === "Success") {
+      reply.file_id = view.task_id;
+      for (const key of ["video_width", "video_height"]) if (Number(data[key]) > 0) reply[key] = Number(data[key]);
+    }
+    reply.base_resp = { status_code: Number(base.status_code) || 0, status_msg: trimmed(base.status_msg) || "success" };
+    if (reply.status === "Fail" && !reply.base_resp.status_code) reply.base_resp = { status_code: 1000, status_msg: trimmed(view.fail_reason) || "task failed" };
+    return reply;
+  },
+  // GET /v1/files/retrieve?file_id=: download_url is the gateway's own signed
+  // address of the video, left out when the gateway has no server address.
+  legacyFile: function (ctx, task) {
+    const view = taskView(task);
+    if (view.status !== "SUCCESS" || !legacyFileId(view.data)) fail("artifact_not_found");
+    const file = { file_id: view.task_id, filename: view.task_id + ".mp4", purpose: "video_generation" };
+    if (Number(view.finished_at) > 0) file.created_at = Number(view.finished_at);
+    const artifact = ctx && plainObject(ctx.artifacts) ? plainObject(ctx.artifacts.video) : null;
+    const url = trimmed(artifact && artifact.url);
+    if (url) file.download_url = url;
+    return { file: file, base_resp: { status_code: 0, status_msg: "success" } };
+  },
+  // The /v1 video endpoints name their errors in base_resp, here with the
+  // gateway's HTTP status; every other path keeps MiniMax's typed error.
+  error: function (ctx, error) {
+    if (!/\/v1\/(video_generation|query\/video_generation|files\/retrieve)$/.test(String((ctx && ctx.path) || "").replace(/\/+$/, ""))) return mediaNative.error(ctx, error);
+    const code = LEGACY_ERROR_CODES[error.httpStatus] || (error.httpStatus >= 500 ? 1013 : 1000);
+    return { base_resp: { status_code: code, status_msg: error.message } };
+  },
   // MiniMax's cancel reply, for the task the request named.
   taskCancelled: function (ctx, task) {
     const data = plainObject(task.data) || {};
@@ -2941,7 +3611,7 @@ const RELAY_REFUSED = {
 function relayRefusal(ctx) {
   const kind = taskKind(ctx);
   let what = RELAY_REFUSED[kind];
-  if (!what && kind === "media") {
+  if (!what && (kind === "media" || kind === LEGACY_KIND)) {
     if (!imageTask(ctx)) what = "Video generation";
     else if (imageOperation(ctx.requestBody || {}) === "edit") what = "Image editing";
   }
@@ -2967,6 +3637,7 @@ export function buildSubmitRequest(ctx) {
   if (kind === "cancel") {
     const origin = originTask(ctx, req.taskId);
     if (!origin || !trimmed(origin.upstreamTaskId)) fail("the task to cancel was not found");
+    if (legacyReply(origin.data)) fail("MiniMax has no cancel or delete for tasks of its /v1 video API");
     const request = {
       url: apiRoot(ctx) + "/v2/video_generation/" + encodeURIComponent(trimmed(origin.upstreamTaskId)),
       method: "DELETE",
@@ -3004,6 +3675,7 @@ export function buildSubmitRequest(ctx) {
     const body = Object.assign({}, musicBody(trimmed(req.model) || trimmed(ctx.upstreamModel), Object.assign({}, req.musicBody)), { model: trimmed(ctx.upstreamModel) || trimmed(ctx.model) });
     return { url: apiRoot(ctx) + "/v1/music_generation", method: "POST", headers: jsonHeaders(ctx), body: body, action: "music_generation" };
   }
+  if (legacyTask(ctx)) return legacySubmitRequest(ctx);
   return mediaSubmitRequest(ctx);
 }
 
@@ -3037,6 +3709,7 @@ export function parseSubmitResponse(ctx, resp) {
     if (!audio) fail("MiniMax returned no audio");
     return immediate(ctx, body, /^https?:\/\//i.test(audio) ? audio : "");
   }
+  if (legacyTask(ctx)) return legacySubmitResponse(resp);
   const result = mediaSubmitResponse(ctx, resp);
   // A relay's reply may lack MiniMax's usage; settlement then counts the
   // delivered images at the estimate of one.
@@ -3079,6 +3752,7 @@ export function extractUsage(ctx) {
     if (ctx.usagePurpose === "billing_ratios") return null;
     return { music_tracks: 1 };
   }
+  if (legacyTask(ctx)) return legacyUsage(ctx);
   return mediaUsage(ctx);
 }
 
@@ -3101,6 +3775,23 @@ export function extractUsageOnComplete(task, taskResult, body) {
   return mediaUsageOnComplete(task, taskResult, body);
 }
 
+// The download link of a /v1 video: MiniMax signs one for an hour each time the
+// file is retrieved. The errors leave out MiniMax's text, which may name its ids.
+function legacyContentRequest(ctx, fileId) {
+  const reply = utils.fetch({
+    url: String(ctx.baseUrl || "").replace(/\/+$/, "") + "/v1/files/retrieve?file_id=" + encodeURIComponent(fileId),
+    method: "GET",
+    headers: { Accept: "application/json", Authorization: "Bearer " + ctx.apiKey },
+    responseType: "json",
+  });
+  const body = plainObject(typeof reply.body === "string" ? parseJSON(reply.body) : reply.body) || {};
+  if (reply.status !== 200 || baseRespError(body)) fail("MiniMax file retrieval failed (" + ((plainObject(body.base_resp) || {}).status_code || "HTTP " + reply.status) + ")");
+  const url = trimmed((plainObject(body.file) || {}).download_url);
+  if (!/^https?:\/\//i.test(url)) fail("artifact_not_found");
+  // The host answers a HEAD client with the headers of this GET.
+  return { url: url, method: "GET", credentialless: true };
+}
+
 // A /v2 video artifact: a fresh link from MiniMax (its links expire), the
 // stored one when the query fails, or the other gateway's artifact endpoint.
 export function buildContentRequest(ctx) {
@@ -3114,6 +3805,8 @@ export function buildContentRequest(ctx) {
       headers: { Authorization: bearer(ctx) },
     };
   }
+  const fileId = legacyFileId(ctx.data);
+  if (fileId) return legacyContentRequest(ctx, fileId);
   let url = "";
   if (trimmed(ctx.upstreamTaskId) && typeof utils !== "undefined" && utils && typeof utils.fetch === "function") {
     try {

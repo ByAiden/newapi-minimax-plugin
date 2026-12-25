@@ -26,7 +26,7 @@ function profile(models, schema, examples) {
 const usageSchema = Object.assign(
   {},
   p.H3_USAGE_SCHEMA,
-  { resolution: { enum: ["480P", "768P", "1080P", "2K"], description: p.H3_USAGE_SCHEMA.resolution.description } },
+  { resolution: { enum: ["480P", "512P", "768P", "1080P", "2K"], description: p.H3_USAGE_SCHEMA.resolution.description } },
   p.IMAGE_USAGE_SCHEMA,
   p.CONTEXT_IR_USAGE_SCHEMA,
   p.MUSIC_USAGE_SCHEMA,
@@ -36,6 +36,15 @@ const zero = Object.fromEntries(Object.keys(usageSchema).map((key) => [key, key 
 // Models with a price profile of their own.
 const OWN_PROFILE = ["MiniMax-H3-Max", "MiniMax-H3-Max-Turbo", "MiniMax-H3-MG"];
 const TASK_VIDEO = p.VIDEO_MODELS;
+const LEGACY_VIDEO = p.LEGACY_VIDEO_MODELS;
+// The older video models, one price profile each.
+const legacyProfiles = LEGACY_VIDEO.map((model) =>
+  model === "MiniMax-Hailuo-02"
+    ? profile([model], p.HAILUO_02_USAGE_SCHEMA, p.HAILUO_02_EXAMPLES)
+    : model.startsWith("MiniMax-Hailuo-")
+      ? profile([model], p.HAILUO_23_USAGE_SCHEMA, p.HAILUO_23_EXAMPLES)
+      : profile([model], p.VIDEO_01_USAGE_SCHEMA, p.VIDEO_01_EXAMPLES),
+);
 
 const manifest = {
   apiVersion: 1,
@@ -43,10 +52,10 @@ const manifest = {
   name: "MiniMax",
   icon: "Minimax.Color",
   description: {
-    en: "MiniMax text, speech, transcription, H3 video, H3-Image and music on one channel",
-    zh: "一个渠道接入 MiniMax 文本、语音合成、语音识别、H3 视频、H3-Image 图片与音乐",
+    en: "MiniMax text, speech, transcription, video, H3-Image and music on one channel",
+    zh: "一个渠道接入 MiniMax 文本、语音合成、语音识别、视频、H3-Image 图片与音乐",
   },
-  version: "2.3.0",
+  version: "2.4.0",
   author: author,
   website: "https://platform.minimax.io/docs/api-reference/api-overview",
   baseUrl: "https://api.minimaxi.com",
@@ -56,6 +65,7 @@ const manifest = {
   usageSchema: usageSchema,
   usageExamples: [
     { label: "H3 768P 5s", facts: Object.assign({}, zero, p.H3_EXAMPLES[0].facts) },
+    { label: "Hailuo 768P 6s", facts: Object.assign({}, zero, p.HAILUO_23_EXAMPLES[0].facts) },
     { label: "text to image 4K", facts: Object.assign({}, zero, p.IMAGE_EXAMPLES[1].facts) },
     { label: "Context-IR", facts: Object.assign({}, zero, p.CONTEXT_IR_EXAMPLES[0].facts) },
     { label: "one song", facts: Object.assign({}, zero, p.MUSIC_EXAMPLES[0].facts) },
@@ -70,10 +80,14 @@ const manifest = {
     profile([p.REGENERATION_MODEL], p.REGENERATION_USAGE_SCHEMA, p.REGENERATION_EXAMPLES),
     profile(p.IMAGE_MODELS, p.IMAGE_USAGE_SCHEMA, p.IMAGE_EXAMPLES),
     profile(p.MUSIC_MODELS, p.MUSIC_USAGE_SCHEMA, p.MUSIC_EXAMPLES),
+    ...legacyProfiles,
   ],
   routes: [
     { method: "POST", path: "/v2/video_generation", type: "submit", decode: "createH3Task", render: "taskCreated", models: TASK_VIDEO },
     { method: "GET", path: "/v2/query/video_generation/:task_id", type: "query", render: "h3TaskStatus" },
+    { method: "POST", path: "/v1/video_generation", type: "submit", decode: "createLegacyTask", render: "taskCreated", models: LEGACY_VIDEO },
+    { method: "GET", path: "/v1/query/video_generation", type: "query", taskIdParam: "task_id", render: "legacyTaskStatus" },
+    { method: "GET", path: "/v1/files/retrieve", type: "query", taskIdParam: "file_id", render: "legacyFile" },
     { method: "DELETE", path: "/v2/video_generation/:task_id", type: "submit", decode: "cancelTask", render: "taskCancelled", retainResult: false },
     { method: "POST", path: "/v2/h3_context_ir", type: "submit", decode: "createContextIR", render: "taskCreated" },
     { method: "POST", path: "/v2/video_regeneration", type: "submit", decode: "createRegeneration", render: "taskCreated" },
@@ -83,8 +97,8 @@ const manifest = {
     { method: "POST", path: "/v1/music_generation", type: "submit", decode: "createMusic", render: "musicCreated", models: p.MUSIC_MODELS, retainResult: false },
   ],
   protocols: [
-    { name: "openai_responses", supports: ["stream", "sync", "background"], models: TASK_VIDEO },
-    { name: "openai_video", models: TASK_VIDEO },
+    { name: "openai_responses", supports: ["stream", "sync", "background"], models: TASK_VIDEO.concat(LEGACY_VIDEO) },
+    { name: "openai_video", models: TASK_VIDEO.concat(LEGACY_VIDEO) },
     { name: "openai_image", models: p.IMAGE_MODELS },
   ],
   relay: [

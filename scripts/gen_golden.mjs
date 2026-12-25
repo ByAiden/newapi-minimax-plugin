@@ -166,5 +166,53 @@ for (const model of ["MiniMax-H3-Max", "MiniMax-H3-Max-Turbo"]) {
   add(model + " 1080P settle", "extractUsageOnComplete", [{model, upstreamModel: model}, {status: "SUCCESS"}, {task: {status: "succeeded", resolution: "1080P", usage: {output_seconds: 5, input_image_count: 9, input_seconds: 0}}}]);
 }
 
+// The older video models on MiniMax's /v1 video API
+const FRAME = "https://img.example/first.png";
+const FRAME2 = "https://img.example/last.png";
+const oldVideo = (model, fields) => ({ requestBody: Object.assign({ model }, fields), action: "text_to_video", model });
+const oldBody = (model, fields) => p.native.createLegacyTask(json(Object.assign({ model }, fields)));
+const PRICED = [
+  ["MiniMax-Hailuo-2.3", { prompt: "A fox" }, [["768P", 6], ["768P", 10], ["1080P", 6]]],
+  ["MiniMax-Hailuo-2.3-Fast", { input_reference: FRAME, metadata: { first_frame_image: FRAME } }, [["768P", 6], ["768P", 10], ["1080P", 6]]],
+  ["MiniMax-Hailuo-02", { prompt: "A fox", metadata: { first_frame_image: FRAME } }, [["768P", 6], ["768P", 10], ["1080P", 6], ["512P", 6], ["512P", 10]]],
+  ["T2V-01", { prompt: "A fox" }, [["720P", 6]]],
+  ["T2V-01-Director", { prompt: "A fox [Push in]" }, [["720P", 6]]],
+  ["I2V-01", { metadata: { first_frame_image: FRAME } }, [["720P", 6]]],
+  ["I2V-01-Director", { metadata: { first_frame_image: FRAME } }, [["720P", 6]]],
+  ["I2V-01-live", { metadata: { first_frame_image: FRAME } }, [["720P", 6]]],
+];
+for (const [model, fields, combos] of PRICED) {
+  for (const [size, duration] of combos) {
+    const ctx = drv(oldVideo(model, Object.assign({ size, duration }, fields)));
+    add(model + " " + size + " " + duration + "s request", "buildSubmitRequest", [ctx]);
+    add(model + " " + size + " " + duration + "s usage", "extractUsage", [ctx]);
+  }
+}
+const hailuo = drv(oldVideo("MiniMax-Hailuo-2.3", { prompt: "A fox" }));
+const hq = (extra) => qctx(Object.assign({ model: "MiniMax-Hailuo-2.3", upstreamModel: "MiniMax-Hailuo-2.3", state: { api: "v1" } }, extra || {}));
+add("/v1 defaults are sent", "buildSubmitRequest", [hailuo]);
+add("/v1 mapped alias", "buildSubmitRequest", [drv(oldVideo("my-video", { prompt: "A fox" }), { upstreamModel: "T2V-01" })]);
+add("/v1 first and last frame", "buildSubmitRequest", [drv(oldVideo("MiniMax-Hailuo-02", { images: [FRAME, FRAME2] }))]);
+add("/v1 body of MiniMax's own", "buildSubmitRequest", [drv(oldBody("MiniMax-Hailuo-02", { prompt: "A fox", first_frame_image: FRAME, duration: 10, resolution: "512P", prompt_optimizer: false }))]);
+add("/v1 through another gateway", "buildSubmitRequest", [Object.assign({}, hailuo, { baseUrl: "https://mid.example", upstream: { kind: "new_api" }, authHeader: "Bearer test-key" })]);
+add("/v1 submit keeps the task id", "parseSubmitResponse", [hailuo, { statusCode: 200, headers: {}, body: { task_id: "106916112212032", base_resp: { status_code: 0, status_msg: "success" } } }]);
+addError("/v1 submit business error", "parseSubmitResponse", [hailuo, { statusCode: 200, headers: {}, body: { task_id: "", base_resp: { status_code: 1008, status_msg: "insufficient balance" } } }]);
+add("/v1 query", "buildQueryRequest", [hq()]);
+add("/v1 query through another gateway", "buildQueryRequest", [hq({ baseUrl: "https://mid.example", upstream: { kind: "new_api" } })]);
+const oldDone = { task_id: "mm1", status: "Success", file_id: "176844028768320", video_width: 1366, video_height: 768, base_resp: { status_code: 0, status_msg: "success" } };
+for (const status of ["Preparing", "Queueing", "Processing", "Fail", "Teleporting"]) add("/v1 status " + status, "parseTaskResult", [hq(), { task_id: "mm1", status, base_resp: { status_code: 0, status_msg: "success" } }, { status: 200, headers: {} }]);
+add("/v1 status Success", "parseTaskResult", [hq(), oldDone, { status: 200, headers: {} }]);
+add("/v1 failure for sensitive output", "parseTaskResult", [hq(), { task_id: "mm1", status: "Fail", base_resp: { status_code: 1027, status_msg: "output content flagged as sensitive" } }, { status: 200, headers: {} }]);
+addError("/v1 query rate limit is tried again", "parseTaskResult", [hq(), { base_resp: { status_code: 1002, status_msg: "rate limit" } }, { status: 200, headers: {} }]);
+add("/v1 keeps the reservation", "extractUsageOnComplete", [hq(), { status: "SUCCESS" }, oldDone]);
+add("/v1 artifact", "listArtifacts", [{ status: "SUCCESS", data: oldDone }]);
+add("/v1 download through another gateway", "buildContentRequest", [{ artifactKey: "video", baseUrl: "https://mid.example", apiKey: "sk-mid", authHeader: "Bearer sk-mid", upstreamTaskId: "task_mid", upstream: { kind: "new_api" }, data: oldDone, clientRequest: { method: "GET" } }]);
+addError("/v1 refuses 10 seconds at 1080P", "extractUsage", [drv(oldVideo("MiniMax-Hailuo-2.3", { prompt: "x", size: "1080P", duration: 10 }))]);
+addError("/v1 refuses 512P from text", "extractUsage", [drv(oldVideo("MiniMax-Hailuo-02", { prompt: "x", size: "512P" }))]);
+addError("/v1 refuses an image on T2V-01", "extractUsage", [drv(oldVideo("T2V-01", { prompt: "x", images: [FRAME] }))]);
+addError("/v1 requires a first frame on 2.3-Fast", "extractUsage", [drv(oldVideo("MiniMax-Hailuo-2.3-Fast", { prompt: "x" }))]);
+addError("/v1 refuses a last frame on 2.3", "extractUsage", [drv(oldVideo("MiniMax-Hailuo-2.3", { prompt: "x", images: [FRAME, FRAME2] }))]);
+addError("relay channel refuses /v1 video", "extractUsage", [rdrv(oldVideo("T2V-01", { prompt: "x" }))]);
+
 writeFileSync(repo + "/test/golden.json", JSON.stringify({ cases }, null, 2) + "\n");
 console.log(cases.length, "cases");

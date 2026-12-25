@@ -1652,6 +1652,46 @@
               "owned_by": "minimax"
             },
             {
+              "id": "MiniMax-Hailuo-2.3",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "MiniMax-Hailuo-2.3-Fast",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "MiniMax-Hailuo-02",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "T2V-01",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "T2V-01-Director",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "I2V-01",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "I2V-01-Director",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "I2V-01-live",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
               "id": "speech-2.8-hd",
               "object": "model",
               "owned_by": "minimax"
@@ -3742,6 +3782,2341 @@
         "input_video_seconds": 0,
         "billable_input_images": 7
       }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3 768P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "size": "768P",
+            "duration": 6,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3",
+          "prompt": "A fox",
+          "duration": 6,
+          "resolution": "768P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3 768P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "size": "768P",
+            "duration": 6,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "768P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3 768P 10s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "size": "768P",
+            "duration": 10,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3",
+          "prompt": "A fox",
+          "duration": 10,
+          "resolution": "768P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3 768P 10s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "size": "768P",
+            "duration": 10,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "768P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3 1080P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "size": "1080P",
+            "duration": 6,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3",
+          "prompt": "A fox",
+          "duration": 6,
+          "resolution": "1080P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3 1080P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "size": "1080P",
+            "duration": 6,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "1080P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3-Fast 768P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "size": "768P",
+            "duration": 6,
+            "input_reference": "https://img.example/first.png",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "768P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3-Fast 768P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "size": "768P",
+            "duration": 6,
+            "input_reference": "https://img.example/first.png",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "768P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3-Fast 768P 10s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "size": "768P",
+            "duration": 10,
+            "input_reference": "https://img.example/first.png",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 10,
+          "resolution": "768P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3-Fast 768P 10s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "size": "768P",
+            "duration": 10,
+            "input_reference": "https://img.example/first.png",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "768P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3-Fast 1080P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "size": "1080P",
+            "duration": 6,
+            "input_reference": "https://img.example/first.png",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "1080P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-2.3-Fast 1080P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "size": "1080P",
+            "duration": 6,
+            "input_reference": "https://img.example/first.png",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "1080P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 768P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "768P",
+            "duration": 6,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "prompt": "A fox",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "768P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 768P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "768P",
+            "duration": 6,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "768P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 768P 10s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "768P",
+            "duration": 10,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "prompt": "A fox",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 10,
+          "resolution": "768P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 768P 10s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "768P",
+            "duration": 10,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "768P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 1080P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "1080P",
+            "duration": 6,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "prompt": "A fox",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "1080P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 1080P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "1080P",
+            "duration": 6,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "1080P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 512P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "512P",
+            "duration": 6,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "prompt": "A fox",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "512P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 512P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "512P",
+            "duration": 6,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6,
+        "resolution": "512P"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 512P 10s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "512P",
+            "duration": 10,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "prompt": "A fox",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 10,
+          "resolution": "512P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "MiniMax-Hailuo-02 512P 10s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "size": "512P",
+            "duration": 10,
+            "prompt": "A fox",
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 10,
+        "resolution": "512P"
+      }
+    },
+    {
+      "name": "T2V-01 720P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "T2V-01",
+            "size": "720P",
+            "duration": 6,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "T2V-01",
+          "upstreamModel": "T2V-01",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "T2V-01",
+          "prompt": "A fox",
+          "duration": 6,
+          "resolution": "720P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "T2V-01 720P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "T2V-01",
+            "size": "720P",
+            "duration": 6,
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "T2V-01",
+          "upstreamModel": "T2V-01",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6
+      }
+    },
+    {
+      "name": "T2V-01-Director 720P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "T2V-01-Director",
+            "size": "720P",
+            "duration": 6,
+            "prompt": "A fox [Push in]"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "T2V-01-Director",
+          "upstreamModel": "T2V-01-Director",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "T2V-01-Director",
+          "prompt": "A fox [Push in]",
+          "duration": 6,
+          "resolution": "720P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "T2V-01-Director 720P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "T2V-01-Director",
+            "size": "720P",
+            "duration": 6,
+            "prompt": "A fox [Push in]"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "T2V-01-Director",
+          "upstreamModel": "T2V-01-Director",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6
+      }
+    },
+    {
+      "name": "I2V-01 720P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "I2V-01",
+            "size": "720P",
+            "duration": 6,
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "I2V-01",
+          "upstreamModel": "I2V-01",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "I2V-01",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "720P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "I2V-01 720P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "I2V-01",
+            "size": "720P",
+            "duration": 6,
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "I2V-01",
+          "upstreamModel": "I2V-01",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6
+      }
+    },
+    {
+      "name": "I2V-01-Director 720P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "I2V-01-Director",
+            "size": "720P",
+            "duration": 6,
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "I2V-01-Director",
+          "upstreamModel": "I2V-01-Director",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "I2V-01-Director",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "720P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "I2V-01-Director 720P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "I2V-01-Director",
+            "size": "720P",
+            "duration": 6,
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "I2V-01-Director",
+          "upstreamModel": "I2V-01-Director",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6
+      }
+    },
+    {
+      "name": "I2V-01-live 720P 6s request",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "I2V-01-live",
+            "size": "720P",
+            "duration": 6,
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "I2V-01-live",
+          "upstreamModel": "I2V-01-live",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "I2V-01-live",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 6,
+          "resolution": "720P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "I2V-01-live 720P 6s usage",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "I2V-01-live",
+            "size": "720P",
+            "duration": 6,
+            "metadata": {
+              "first_frame_image": "https://img.example/first.png"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "I2V-01-live",
+          "upstreamModel": "I2V-01-live",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "seconds": 6
+      }
+    },
+    {
+      "name": "/v1 defaults are sent",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3",
+          "prompt": "A fox",
+          "duration": 6,
+          "resolution": "768P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "/v1 mapped alias",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "my-video",
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "my-video",
+          "upstreamModel": "T2V-01",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "T2V-01",
+          "prompt": "A fox",
+          "duration": 6,
+          "resolution": "720P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "/v1 first and last frame",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "images": [
+              "https://img.example/first.png",
+              "https://img.example/last.png"
+            ]
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "first_frame_image": "https://img.example/first.png",
+          "last_frame_image": "https://img.example/last.png",
+          "duration": 6,
+          "resolution": "768P"
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "/v1 body of MiniMax's own",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "v1_video",
+            "model": "MiniMax-Hailuo-02",
+            "vendorBody": {
+              "model": "MiniMax-Hailuo-02",
+              "prompt": "A fox",
+              "first_frame_image": "https://img.example/first.png",
+              "duration": 10,
+              "resolution": "512P",
+              "prompt_optimizer": false
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "image_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-02",
+          "prompt": "A fox",
+          "first_frame_image": "https://img.example/first.png",
+          "duration": 10,
+          "resolution": "512P",
+          "prompt_optimizer": false
+        },
+        "action": "image_to_video"
+      }
+    },
+    {
+      "name": "/v1 through another gateway",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://mid.example",
+          "apiKey": "test-key",
+          "authHeader": "Bearer test-key",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "url": "https://mid.example/byaiden_minimax/v1/video_generation",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "MiniMax-Hailuo-2.3",
+          "prompt": "A fox",
+          "duration": 6,
+          "resolution": "768P"
+        },
+        "action": "text_to_video"
+      }
+    },
+    {
+      "name": "/v1 submit keeps the task id",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        },
+        {
+          "statusCode": 200,
+          "headers": {},
+          "body": {
+            "task_id": "106916112212032",
+            "base_resp": {
+              "status_code": 0,
+              "status_msg": "success"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "106916112212032",
+        "taskData": {
+          "task_id": "106916112212032",
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        "state": {
+          "api": "v1"
+        }
+      }
+    },
+    {
+      "name": "/v1 submit business error",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "prompt": "A fox"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        },
+        {
+          "statusCode": 200,
+          "headers": {},
+          "body": {
+            "task_id": "",
+            "base_resp": {
+              "status_code": 1008,
+              "status_msg": "insufficient balance"
+            }
+          }
+        }
+      ],
+      "expectedError": "insufficient balance (1008)"
+    },
+    {
+      "name": "/v1 query",
+      "hook": "buildQueryRequest",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://api.minimaxi.com/v1/query/video_generation?task_id=mm1",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        }
+      }
+    },
+    {
+      "name": "/v1 query through another gateway",
+      "hook": "buildQueryRequest",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://mid.example",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://mid.example/byaiden_minimax/v1/query/video_generation?task_id=mm1",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        }
+      }
+    },
+    {
+      "name": "/v1 status Preparing",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Preparing",
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "code": 0,
+        "status": "QUEUED",
+        "progress": "30%"
+      }
+    },
+    {
+      "name": "/v1 status Queueing",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Queueing",
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "code": 0,
+        "status": "QUEUED",
+        "progress": "30%"
+      }
+    },
+    {
+      "name": "/v1 status Processing",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Processing",
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "code": 0,
+        "status": "IN_PROGRESS",
+        "progress": "50%"
+      }
+    },
+    {
+      "name": "/v1 status Fail",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Fail",
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "code": 0,
+        "status": "FAILURE",
+        "progress": "100%",
+        "reason": "task failed"
+      }
+    },
+    {
+      "name": "/v1 status Teleporting",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Teleporting",
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "status": "UNKNOWN",
+        "reason": "unrecognized status: Teleporting"
+      }
+    },
+    {
+      "name": "/v1 status Success",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Success",
+          "file_id": "176844028768320",
+          "video_width": 1366,
+          "video_height": 768,
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "code": 0,
+        "status": "SUCCESS",
+        "progress": "100%"
+      }
+    },
+    {
+      "name": "/v1 failure for sensitive output",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "task_id": "mm1",
+          "status": "Fail",
+          "base_resp": {
+            "status_code": 1027,
+            "status_msg": "output content flagged as sensitive"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expected": {
+        "code": 0,
+        "status": "FAILURE",
+        "progress": "100%",
+        "reason": "output content flagged as sensitive (1027)"
+      }
+    },
+    {
+      "name": "/v1 query rate limit is tried again",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "base_resp": {
+            "status_code": 1002,
+            "status_msg": "rate limit"
+          }
+        },
+        {
+          "status": 200,
+          "headers": {}
+        }
+      ],
+      "expectedError": "rate limit (1002)"
+    },
+    {
+      "name": "/v1 keeps the reservation",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "taskId": "mm1",
+          "publicTaskId": "task_public",
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "api": "v1"
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "task_id": "mm1",
+          "status": "Success",
+          "file_id": "176844028768320",
+          "video_width": 1366,
+          "video_height": 768,
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "/v1 artifact",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "status": "SUCCESS",
+          "data": {
+            "task_id": "mm1",
+            "status": "Success",
+            "file_id": "176844028768320",
+            "video_width": 1366,
+            "video_height": 768,
+            "base_resp": {
+              "status_code": 0,
+              "status_msg": "success"
+            }
+          }
+        }
+      ],
+      "expected": [
+        {
+          "key": "video",
+          "type": "video",
+          "mimeType": "video/mp4"
+        }
+      ]
+    },
+    {
+      "name": "/v1 download through another gateway",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "artifactKey": "video",
+          "baseUrl": "https://mid.example",
+          "apiKey": "sk-mid",
+          "authHeader": "Bearer sk-mid",
+          "upstreamTaskId": "task_mid",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "data": {
+            "task_id": "mm1",
+            "status": "Success",
+            "file_id": "176844028768320",
+            "video_width": 1366,
+            "video_height": 768,
+            "base_resp": {
+              "status_code": 0,
+              "status_msg": "success"
+            }
+          },
+          "clientRequest": {
+            "method": "GET"
+          }
+        }
+      ],
+      "expected": {
+        "url": "https://mid.example/v1/tasks/task_mid/artifacts/video/content",
+        "method": "GET",
+        "headers": {
+          "Authorization": "Bearer sk-mid"
+        }
+      }
+    },
+    {
+      "name": "/v1 refuses 10 seconds at 1080P",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "prompt": "x",
+            "size": "1080P",
+            "duration": 10
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "MiniMax-Hailuo-2.3 duration must be 6 seconds at 1080P"
+    },
+    {
+      "name": "/v1 refuses 512P from text",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-02",
+            "prompt": "x",
+            "size": "512P"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-02",
+          "upstreamModel": "MiniMax-Hailuo-02",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "MiniMax-Hailuo-02 resolution must be 768P or 1080P; 512P nee"
+    },
+    {
+      "name": "/v1 refuses an image on T2V-01",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "T2V-01",
+            "prompt": "x",
+            "images": [
+              "https://img.example/first.png"
+            ]
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "T2V-01",
+          "upstreamModel": "T2V-01",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "T2V-01 makes videos from text only and takes no image"
+    },
+    {
+      "name": "/v1 requires a first frame on 2.3-Fast",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3-Fast",
+            "prompt": "x"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3-Fast",
+          "upstreamModel": "MiniMax-Hailuo-2.3-Fast",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "MiniMax-Hailuo-2.3-Fast makes videos from an image and requi"
+    },
+    {
+      "name": "/v1 refuses a last frame on 2.3",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "MiniMax-Hailuo-2.3",
+            "prompt": "x",
+            "images": [
+              "https://img.example/first.png",
+              "https://img.example/last.png"
+            ]
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "MiniMax-Hailuo-2.3",
+          "upstreamModel": "MiniMax-Hailuo-2.3",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "MiniMax-Hailuo-2.3 does not support a last frame image; Mini"
+    },
+    {
+      "name": "relay channel refuses /v1 video",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "model": "T2V-01",
+            "prompt": "x"
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "text_to_video",
+          "model": "T2V-01",
+          "upstreamModel": "T2V-01",
+          "baseUrl": "https://relay.example",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {
+            "upstreamType": "openai",
+            "defaultVoice": "English_Graceful_Lady"
+          },
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "Video generation is not available on this channel: its upstr"
     }
   ]
 }

@@ -60,7 +60,7 @@ test("manifest declares one channel's models: text, speech, transcription, video
   assert.deepEqual(meta.models, plugin.MODEL_IDS);
   for (const model of VIDEO.concat(["MiniMax-H3-Context-IR", "MiniMax-H3-Regeneration", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed", "MiniMax-M3.1-Flash", "speech-2.8-hd", "asr-1.0", "music-3.0"]))
     assert.ok(meta.models.includes(model), model);
-  for (const name of ["MiniMax-Hailuo-2.3", "MiniMax-Hailuo-02", "T2V-01", "I2V-01", "music-3.0-free"]) assert.ok(!JSON.stringify(meta).includes(name));
+  for (const name of ["S2V-01", "music-3.0-free"]) assert.ok(!JSON.stringify(meta).includes(name));
   const keys = Object.keys(meta.usageSchema).sort();
   for (const example of meta.usageExamples) assert.deepEqual(Object.keys(example.facts).sort(), keys);
   for (const profile of meta.usageProfiles) {
@@ -76,12 +76,11 @@ test("manifest declares one channel's models: text, speech, transcription, video
   assert.deepEqual(
     meta.protocols.map((p) => [p.name, p.models]),
     [
-      ["openai_responses", VIDEO],
-      ["openai_video", VIDEO],
+      ["openai_responses", VIDEO.concat(plugin.LEGACY_VIDEO_MODELS)],
+      ["openai_video", VIDEO.concat(plugin.LEGACY_VIDEO_MODELS)],
       ["openai_image", ["MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"]],
     ],
   );
-  assert.ok(!meta.routes.some((route) => route.path.startsWith("/v1/video") || route.path.includes("/files/") || route.path.includes("/v1/query")));
 });
 
 test("text to image sends MiniMax's body and reserves the requested output", () => {
@@ -315,7 +314,7 @@ test("each H3 video model has its own resolutions and price profile", () => {
   assert.deepEqual(profile("MiniMax-H3").schema.resolution.enum, ["480P", "768P", "2K"]);
   assert.deepEqual(profile("MiniMax-H3-MG").schema.resolution.enum, ["768P", "2K"]);
   for (const model of FAST) assert.deepEqual(profile(model).schema.resolution.enum, model.startsWith("MiniMax-H3-Max") ? ["480P", "768P", "1080P"] : ["480P", "768P"]);
-  assert.deepEqual(meta.usageSchema.resolution.enum, ["480P", "768P", "1080P", "2K"]);
+  assert.deepEqual(meta.usageSchema.resolution.enum, ["480P", "512P", "768P", "1080P", "2K"]);
   for (const model of FAST) {
     const intent = video(model, { prompt: "A fox", seconds: 6, size: "480P" });
     const request = plugin.buildSubmitRequest(driver(intent));
