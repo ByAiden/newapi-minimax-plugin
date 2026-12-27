@@ -214,5 +214,38 @@ addError("/v1 requires a first frame on 2.3-Fast", "extractUsage", [drv(oldVideo
 addError("/v1 refuses a last frame on 2.3", "extractUsage", [drv(oldVideo("MiniMax-Hailuo-2.3", { prompt: "x", images: [FRAME, FRAME2] }))]);
 addError("relay channel refuses /v1 video", "extractUsage", [rdrv(oldVideo("T2V-01", { prompt: "x" }))]);
 
+// Speech uses the public model on the wire and a task-only billing name.
+function nativeCase(name, member, args) {
+  cases.push({ name, hook: "native", member, args, expected: p.native[member](...args) });
+}
+const speechBody = { model: "speech-01-turbo", text: "中𠀀 Ω，1😀\n", voice_setting: { voice_id: "demo" } };
+const syncSpeech = drv(p.native.speech(json(speechBody)));
+const longSpeech = drv(p.native.longSpeech(json(speechBody)));
+const poll = qctx({ model: longSpeech.model, upstreamModel: longSpeech.model, action: longSpeech.action, taskId: "9123456789012345678", state: { usage_characters: 7 } });
+const completed = { task_id: poll.taskId, file_id: "9123456789012345679", status: "Success" };
+const view = { task_id: "task_public", action: poll.action, status: "SUCCESS", data: completed };
+const audio = { data: { audio: "616263", status: 2 }, extra_info: { usage_characters: 8 }, trace_id: "hidden" };
+nativeCase("sync decode", "speech", [json(speechBody)]);
+nativeCase("async decode", "longSpeech", [json(speechBody)]);
+for (const ctx of [syncSpeech, longSpeech]) {
+  add(ctx.action + " reserve", "extractUsage", [ctx]);
+  add(ctx.action + " vendor", "buildSubmitRequest", [ctx]);
+  add(ctx.action + " gateway", "buildSubmitRequest", [{ ...ctx, upstream: { kind: "new_api" }, baseUrl: "https://gateway.example" }]);
+}
+add("sync audio", "parseSubmitResponse", [syncSpeech, { body: audio }]);
+add("sync actual", "extractUsageOnComplete", [syncSpeech, { status: "SUCCESS" }, audio]);
+nativeCase("sync presenter", "speechResult", [{}, { data: audio }]);
+add("async create", "parseSubmitResponse", [longSpeech, { body: { ...completed, usage_characters: 7 } }]);
+nativeCase("async presenter", "speechCreated", [{}, { ...view, data: { usage_characters: 7 } }]);
+add("async query", "buildQueryRequest", [poll]);
+for (const status of ["Processing", "Failed", "Expired", "Success", "Other"]) add("speech " + status, "parseTaskResult", [poll, { ...completed, status }]);
+add("async settlement", "extractUsageOnComplete", [poll, { status: "SUCCESS" }, completed]);
+add("archive", "listArtifacts", [view]);
+nativeCase("async status", "speechStatus", [{}, view]);
+nativeCase("gateway archive", "legacyFile", [{ artifacts: { archive: { url: "https://gateway.example/archive" } } }, view]);
+addError("no arbitrary file", "buildContentRequest", [{ artifactKey: "archive", data: completed }]);
+addError("unsafe identifier", "parseSubmitResponse", [longSpeech, { body: { task_id: 9007199254740992 } }]);
+addError("no callbacks", "extractUsage", [{ ...longSpeech, requestBody: { kind: "long_speech", vendorBody: { ...speechBody, callback_url: "https://callback.example" } } }]);
+
 writeFileSync(repo + "/test/golden.json", JSON.stringify({ cases }, null, 2) + "\n");
 console.log(cases.length, "cases");

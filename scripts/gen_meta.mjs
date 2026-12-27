@@ -14,10 +14,7 @@ const END = "\n};\n";
 const begin = source.indexOf(START);
 const end = source.indexOf(END, begin);
 if (begin < 0 || end < 0) throw new Error("manifest block not found");
-// The author is kept from the current manifest (the publisher's GitHub login).
-const current = JSON.parse(source.slice(begin + START.length, end) + "\n}");
-if (!current.author || !current.author.name) throw new Error("the current manifest has no author");
-const author = current.author;
+const author = { name: "MiniMax plugin maintainers" };
 
 function profile(models, schema, examples) {
   return { models: models, schema: schema, examples: examples };
@@ -30,6 +27,7 @@ const usageSchema = Object.assign(
   p.IMAGE_USAGE_SCHEMA,
   p.CONTEXT_IR_USAGE_SCHEMA,
   p.MUSIC_USAGE_SCHEMA,
+  p.TTS_SCHEMA,
   { video_mode: p.H3_TURBO_USAGE_SCHEMA.video_mode },
 );
 const zero = Object.fromEntries(Object.keys(usageSchema).map((key) => [key, key === "resolution" ? "768P" : key === "video_mode" ? "standard" : 0]));
@@ -55,7 +53,7 @@ const manifest = {
     en: "MiniMax text, speech, transcription, video, H3-Image and music on one channel",
     zh: "一个渠道接入 MiniMax 文本、语音合成、语音识别、视频、H3-Image 图片与音乐",
   },
-  version: "2.4.0",
+  version: "2.5.0",
   author: author,
   website: "https://platform.minimax.io/docs/api-reference/api-overview",
   baseUrl: "https://api.minimaxi.com",
@@ -81,8 +79,12 @@ const manifest = {
     profile(p.IMAGE_MODELS, p.IMAGE_USAGE_SCHEMA, p.IMAGE_EXAMPLES),
     profile(p.MUSIC_MODELS, p.MUSIC_USAGE_SCHEMA, p.MUSIC_EXAMPLES),
     ...legacyProfiles,
+    profile(p.TTS_MODELS, p.TTS_SCHEMA, [{ label: "A中", facts: { characters: 3 } }]),
   ],
   routes: [
+    { method: "GET", path: "/v1/query/t2a_async_query_v2", type: "query", taskIdParam: "task_id", render: "speechStatus" },
+    { method: "POST", path: "/v1/t2a_async_v2", type: "submit", decode: "longSpeech", render: "speechCreated", models: p.SPEECH_MODELS.concat(p.TTS_MODELS) },
+    { method: "POST", path: "/v1/t2a_v2", type: "submit", decode: "speech", render: "speechResult", models: p.SPEECH_MODELS.concat(p.TTS_MODELS), retainResult: false },
     { method: "POST", path: "/v2/video_generation", type: "submit", decode: "createH3Task", render: "taskCreated", models: TASK_VIDEO },
     { method: "GET", path: "/v2/query/video_generation/:task_id", type: "query", render: "h3TaskStatus" },
     { method: "POST", path: "/v1/video_generation", type: "submit", decode: "createLegacyTask", render: "taskCreated", models: LEGACY_VIDEO },

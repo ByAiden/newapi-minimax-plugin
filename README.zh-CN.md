@@ -51,7 +51,7 @@ locale: zh-CN
 | --- | --- | --- |
 | Chat Completions、Responses | `/v1/chat/completions`、`/v1/responses`，原样透传，支持流式 | 中转返回的用量 |
 | Anthropic Messages | `/v1/messages`，原样透传（需中转支持该接口） | 中转返回的用量 |
-| 语音合成 | `/v1/audio/speech`，客户端请求体原样发送（不套用 MiniMax 的 `metadata` 选项和默认音色）；`stream_format: "sse"` 时原样转发中转的事件 | `input` 的字符数，与 MiniMax 官方相同 |
+| 语音合成 | `/v1/audio/speech`，客户端请求体原样发送（不套用 MiniMax 的 `metadata` 选项和默认音色）；`stream_format: "sse"` 时原样转发中转的事件 | 宿主音频用量 |
 | 语音识别 | `/v1/audio/transcriptions`，客户端表单原样发送 | 中转返回的音频秒数（`usage.seconds`，或 `verbose_json` 的 `duration`）；没有时由 new-api 自行估算 |
 | 图片生成（`MiniMax-H3-Image`、`MiniMax-H3-Image-Highspeed`） | `/v1/images/generations`，带上请求的字段 | 中转返回的 OpenAI 图片用量（输入文本和图片 token、输出 token），用量字段和下面的表达式不变；中转没报告的字段按成功生成的图片数乘以请求的单张估算值 |
 | 获取模型列表 | `/v1/models` | 中转的列表原样返回 |
@@ -63,7 +63,7 @@ locale: zh-CN
 | 类别 | 模型 |
 | --- | --- |
 | 文本 | `MiniMax-M4`、`MiniMax-M3.1-Flash`、`MiniMax-M3`、`MiniMax-M2.7`、`MiniMax-M2.7-highspeed`、`MiniMax-M2.5`、`MiniMax-M2.5-highspeed`、`MiniMax-M2.1`、`MiniMax-M2.1-highspeed`、`MiniMax-M2`，以及按名称加到渠道里的其他文本模型 |
-| 语音合成 | `speech-2.8-hd`、`speech-2.8-turbo`、`speech-2.6-hd`、`speech-2.6-turbo`、`speech-02-hd`、`speech-02-turbo` |
+| 语音合成 | `speech-2.8-hd`、`speech-2.8-turbo`、`speech-2.6-hd`、`speech-2.6-turbo`、`speech-02-hd`、`speech-01-hd`、`speech-02-turbo`、`speech-01-turbo` |
 | 语音识别 | `asr-1.0` |
 | 视频 | `MiniMax-H3`、`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite`、`MiniMax-H3-Max`；仅国际站：`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` |
 | 旧视频模型 | `MiniMax-Hailuo-2.3`、`MiniMax-Hailuo-2.3-Fast`、`MiniMax-Hailuo-02`、`T2V-01`、`T2V-01-Director`、`I2V-01`、`I2V-01-Director`、`I2V-01-live` |
@@ -76,13 +76,16 @@ locale: zh-CN
 | --- | --- |
 | `POST /v1/chat/completions`、`POST /v1/responses`、`POST /v1/messages` | 文本 |
 | `POST /v1/audio/speech` | 语音合成 |
+| `POST /v1/t2a_v2` | 同步合成，返回 hex |
+| `POST /v1/t2a_async_v2` | 异步长文本合成 |
+| `GET /v1/query/t2a_async_query_v2?task_id={id}` | 按网关任务 ID 查询 |
 | `POST /v1/audio/transcriptions` | 语音识别 |
 | `POST /v1/videos`、`GET /v1/videos/{id}`、`GET /v1/videos/{id}/content` | 视频和旧视频模型 |
 | `POST /v1/responses` | 视频和旧视频模型（作为视频任务，见下文） |
 | `POST /v2/video_generation` | 视频，MiniMax 原生请求体 |
 | `POST /v1/video_generation` | 旧视频模型，MiniMax 原生请求体 |
 | `GET /v1/query/video_generation?task_id={id}` | 旧视频模型的任务 |
-| `GET /v1/files/retrieve?file_id={id}` | 旧视频模型已完成任务的视频 |
+| `GET /v1/files/retrieve?file_id={id}` | 已完成任务的旧版视频或语音 ZIP 下载地址 |
 | `GET /v2/query/video_generation/{id}` | 所有视频（旧视频模型除外）、Context-IR 和重生成任务 |
 | `DELETE /v2/video_generation/{id}` | 取消或删除视频、Context-IR、重生成任务 |
 | `POST /v2/h3_context_ir` | `MiniMax-H3-Context-IR`（或 `MiniMax-H3`） |
@@ -98,6 +101,10 @@ locale: zh-CN
 文本请求原样转发到渠道地址的 `/v1/chat/completions`、`/v1/responses` 和 `/anthropic/v1/messages`：`reasoning_effort`、`output_config`、工具调用等 MiniMax 参数照原样送达，new-api 按 MiniMax 返回的用量计费。`POST /v1/responses` 用视频模型时生成视频（与 1.x 相同），用其他模型时是文本请求。
 
 ### 语音合成和语音识别
+
+原生接口使用 MiniMax 渠道。请求体和上游都使用官方模型名，例如 `{"model":"speech-2.8-hd","text":"你好 A","voice_setting":{"voice_id":"female-chengshu"}}`。同步请求少于 10,000 个 Unicode 码点，仅支持非流式 `hex`，从 `data.audio` 解码。异步请求必须有 `voice_setting`，最多 100,000 个计费字符，只接受 `text`。拒绝文件输入、回调和同步字幕链接。
+
+异步提交返回网关 `task_id`。轮询至 `Success`，用返回的 `file_id`（同一网关任务 ID）调用文件接口。仅任务所有者可获取网关签名地址，请保密并及时下载。MiniMax 标明上游下载地址有效期为 9 小时，网关签名可能更早过期。也可带 Bearer 令牌请求 `GET /v1/tasks/{id}/artifacts/archive/content`。`Failed` 表示失败或过期。上游应将超出 JavaScript 安全整数范围的 ID 编码为十进制字符串，插件拒绝可能已舍入的数值。
 
 语音合成：`input`（少于 10,000 字符）、`voice`（MiniMax 音色 ID；OpenAI 音色名使用默认音色）、`response_format`（默认 `mp3`，另有 `wav`、`pcm`、`flac`、`opus`）、`speed`（0.5 到 2.0），以及放在 `metadata` 里的 MiniMax 参数 `vol`、`pitch`、`emotion`、`text_normalization`、`latex_read`、`sample_rate`、`bitrate`、`channel`、`force_cbr`、`language_boost`、`pronunciation_dict`、`voice_modify`、`timbre_weights`、`text_normalization_mode`。插件向 MiniMax 请求流式音频，返回音频字节；设 `stream_format: "sse"` 时改为返回 OpenAI 的 `speech.audio.delta` 事件。`instructions` 会被拒绝（MiniMax 没有这个字段，请用 `metadata.emotion`）。
 
@@ -149,23 +156,27 @@ OpenAI 字段：`prompt`、`n`（1 到 10）、`size`（`WIDTHxHEIGHT` 或 `auto
 
 下面的表达式直接用 MiniMax 国内站人民币标价的数字，适用于「1 元 = 1 美元额度」的站点。如果站点按真实美元结算，请把每个表达式再除以汇率（例如 `/ 7`）。需要加价时再乘以倍率。保存前请先核对 MiniMax 当前价格。
 
-文本、语音合成和语音识别由 new-api 按普通请求计费，表达式表示每百万单位的价格：
+文本、OpenAI 语音合成和语音识别由 new-api 按普通请求计费，表达式表示每百万单位的价格：
 
 | 模型 | 表达式 | 单位 |
 | --- | --- | --- |
 | `MiniMax-M4` | `tier("base", p * 5 + c * 20 + cr * 0.3)` | token |
 | `MiniMax-M3.1-Flash` | `tier("base", p * 1 + c * 4 + cr * 0.1)` | token |
 | `MiniMax-M3` | `tier("base", p * 2.1 + c * 8.4 + cr * 0.42)` | token（输入超过 512K token 时 MiniMax 价格翻倍） |
-| `speech-2.8-hd`、`speech-2.6-hd`、`speech-02-hd` | `tier("base", p * 700)` | `input` 的字符数 |
-| `speech-2.8-turbo`、`speech-2.6-turbo`、`speech-02-turbo` | `tier("base", p * 400)` | `input` 的字符数 |
+| `speech-2.8-hd`、`speech-2.6-hd`、`speech-02-hd`、`speech-01-hd` | `tier("base", p * 700)` | OpenAI 语音 `p` |
+| `speech-2.8-turbo`、`speech-2.6-turbo`、`speech-02-turbo`、`speech-01-turbo` | `tier("base", p * 400)` | OpenAI 语音 `p` |
 | `asr-1.0` | `tier("base", p * 694.44)` | 音频秒数，向上取整 |
 
-MiniMax 语音合成标价为每万字符 3.5 元（hd）和 2 元（turbo），一个汉字按两个字符计；new-api 每个字符只计一次，所以 `p * 700` 和 `p * 400` 对应中文文本，不含汉字的文本用一半即可。语音识别每小时 2.5 元；插件把计费秒数作为请求的 token 数上报。其他文本模型请按 MiniMax 价格表设置。
+OpenAI 普通音频由宿主按 `input` 码点数估算 `p`，不能按 MiniMax 实际字符结算。SSE 在末帧有有效用量时使用实际 `usage_characters`。保留旧价格 `p * 700` / `p * 400` 适合纯汉字普通音频，混合文本存在偏差，SSE 返回实际用量时会按国内标价的两倍计。若只用有实际用量的 SSE，国内可改为 `p * 350` / `p * 200`。语音识别按每小时 2.5 元，插件上报计费秒数。
+
+原生同步和异步共用独立的 `-native` 任务价格。两层网关都要在渠道中加入这些名称并配置下表模型级表达式，无需配置模型映射。可通过 `/api/pricing` 同步，外层用类型 60 绑定插件，中间层用类型 61。原 OpenAI 价格无需覆盖。汉字计 2，其他码点（含空白、标点和换行）计 1。按文本预扣，优先按最终 `usage_characters` 结算，其次采用创建时的实际值，缺失时保留预扣。国内 HD / Turbo 每万字符 3.50 / 2 元，国际每百万字符 100 / 60 美元。不包含音色首次使用等额外费用。
 
 视频、Context-IR、重生成、图片和音乐按任务计费，使用下列用量字段。提交时按请求预扣，最后按 MiniMax 报告的用量结算。计费模式选表达式：
 
 | 模型 | 表达式（人民币标价数字） |
 | --- | --- |
+| `speech-2.8-hd-native`、`speech-2.6-hd-native`、`speech-02-hd-native`、`speech-01-hd-native` | `tier("base", u("characters") * 0.00035)` |
+| `speech-2.8-turbo-native`、`speech-2.6-turbo-native`、`speech-02-turbo-native`、`speech-01-turbo-native` | `tier("base", u("characters") * 0.0002)` |
 | `MiniMax-H3` | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.8 + u("input_video_seconds") * 0.8 + u("billable_input_images") * 0.2) : tier("768P", u("seconds") * 0.5 + u("input_video_seconds") * 0.5 + u("billable_input_images") * 0.2)` |
 | `MiniMax-H3-Highspeed` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.4 + u("input_video_seconds") * 0.4 + u("billable_input_images") * 0.2) : tier("480P", u("seconds") * 0.26 + u("input_video_seconds") * 0.26 + u("billable_input_images") * 0.2)` |
 | `MiniMax-H3-Lite` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.26 + u("input_video_seconds") * 0.26 + u("billable_input_images") * 0.13) : tier("480P", u("seconds") * 0.16 + u("input_video_seconds") * 0.16 + u("billable_input_images") * 0.13)` |
@@ -184,6 +195,8 @@ MiniMax 语音合成标价为每万字符 3.5 元（hd）和 2 元（turbo），
 
 | 模型 | 表达式（国际站美元标价） |
 | --- | --- |
+| `speech-2.8-hd-native`、`speech-2.6-hd-native`、`speech-02-hd-native`、`speech-01-hd-native` | `tier("base", u("characters") * 0.0001)` |
+| `speech-2.8-turbo-native`、`speech-2.6-turbo-native`、`speech-02-turbo-native`、`speech-01-turbo-native` | `tier("base", u("characters") * 0.00006)` |
 | `MiniMax-H3`（含 `480P`） | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.13 + u("input_video_seconds") * 0.13 + u("billable_input_images") * 0.04) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.08 + u("billable_input_images") * 0.04) : tier("480P", u("seconds") * 0.038 + u("input_video_seconds") * 0.038 + u("billable_input_images") * 0.04)` |
 | `MiniMax-H3-Max` | `u("resolution") == "1080P" ? tier("1080P", u("seconds") * 0.16 + u("input_video_seconds") * 0.143 + u("billable_input_images") * 0.074) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.143 + u("billable_input_images") * 0.074) : tier("480P", u("seconds") * 0.05 + u("input_video_seconds") * 0.0553 + u("billable_input_images") * 0.074)` |
 | `MiniMax-H3-Max-Turbo` | `u("video_mode") == "reference" && u("resolution") == "1080P" ? tier("1080P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" && u("resolution") == "768P" ? tier("768P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" && u("resolution") == "480P" ? tier("480P reference", u("seconds") * 0.05 + u("input_video_seconds") * 0.04 + u("billable_input_images") * 0.06) : u("video_mode") == "standard" && u("resolution") == "1080P" ? tier("1080P", u("seconds") * 0.08 + u("billable_input_images") * 0.06) : u("video_mode") == "standard" && u("resolution") == "768P" ? tier("768P", u("seconds") * 0.04 + u("billable_input_images") * 0.06) : tier("480P", u("seconds") * 0.025 + u("billable_input_images") * 0.06)` |
@@ -240,16 +253,16 @@ curl -X DELETE https://your-gateway.example/v2/video_generation/TASK_ID \
 
 ## 经由另一台 New API 网关
 
-一台网关（外层）转发到另一台持有 MiniMax 渠道的网关（中间层）时，两台都安装本插件，外层建一个 **New API** 渠道（类型 60）：API 地址填中间层网关地址，密钥填它的令牌，并在「上游任务插件」里选本插件。外层插件会把视频、旧视频模型、Context-IR、重生成、取消、图片和音乐请求发到中间层的 `/byaiden_minimax/...` 路径，并从它的 `/v1/tasks/{id}/artifacts/video/content` 下载视频。中间层的返回保留 MiniMax 的用量，两层按同样的用量结算：外层用上面的表达式按自己的倍率定价即可。文本经 New API 渠道原样透传。
+一台网关（外层）转发到另一台持有 MiniMax 渠道的网关（中间层）时，两台都安装本插件，外层建一个 **New API** 渠道（类型 60）：API 地址填中间层网关地址，密钥填它的令牌，并在「上游任务插件」里选本插件。外层插件会把原生语音、视频、旧视频模型、Context-IR、重生成、取消、图片和音乐请求发到中间层的 `/byaiden_minimax/...` 路径，并从它的 `/v1/tasks/{id}/artifacts/video/content` 下载视频。中间层的返回保留 MiniMax 的用量，两层按同样的用量结算：外层用上面的表达式按自己的倍率定价即可。文本经 New API 渠道原样透传。
 
-new-api 的 New API 渠道类型不转发语音合成和语音识别请求（报 "endpoint not supported"）。这两类请在外层另建一个普通 OpenAI 渠道，填中间层地址和令牌，加入语音合成和语音识别模型。
+new-api 的 New API 渠道类型不转发 OpenAI 音频请求（报 "endpoint not supported"）。这两类请在外层另建一个普通 OpenAI 渠道，填中间层地址和令牌，加入语音合成和语音识别模型。
 
 ## 限制
 
 - `MiniMax-H3` 生成 4 到 15 秒，分辨率 `768P` 或 `2K`（国际站另有 `480P`）；`MiniMax-H3-Highspeed`、`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 4 到 15 秒、`MiniMax-H3-Max` 和 `MiniMax-H3-Max-Turbo` 5 到 15 秒，支持 `480P` 和 `768P`，两款 Max 在国际站还支持 `1080P`；`MiniMax-H3-MG` 4 到 15 秒，分辨率 `768P` 或 `2K`。`MiniMax-H3-Max-Turbo`、`MiniMax-H3-MG`、`MiniMax-H3-NC` 以及 `MiniMax-H3` 的 `480P` 需要指向国际站的渠道，国内站会返回它自己的报错。所有 H3 视频模型最多 9 张图片、3 段参考视频、3 段参考音频；一个请求只能用首尾帧或参考素材之一。`MiniMax-H3-Lite` 和 `MiniMax-H3-NC` 用参考素材时不支持自适应比例，默认 `16:9`，纯文字请求也一样。`prompt` 和 `ratio` 必须是字符串。
 - 旧视频模型只支持上面表格里的组合，不支持参考素材。
 - 图片请求每次生成 1 到 10 张。`WIDTHxHEIGHT` 尺寸要在 655,360 到 20,000,000 像素之间、宽高比 1:3 到 3:1，且不能和 `aspect_ratio`、`area` 同时使用。图片编辑总会做提示词增强，所以 `disable_prompt_enhanced` 只能用于文生图，并需指定固定尺寸或 `aspect_ratio`。不支持蒙版、透明背景、随机种子和流式返回图片。
-- 不提供：WebSocket 语音合成（没有对应的 WebSocket 转发）、异步长文本语音合成（结果是 MiniMax 文件存储里的压缩包）、声音复刻、音色设计和音色管理（属于账号管理而非生成）、文件管理、歌词生成和翻唱预处理、视频 Agent 模板，以及 MiniMax 的任务列表（会显示整个 MiniMax 账号的任务）。这些请直接使用 MiniMax。
+- 不提供：WebSocket 语音合成（没有对应的 WebSocket 转发）、声音复刻、音色设计和音色管理（属于账号管理而非生成）、文件管理、歌词生成和翻唱预处理、视频 Agent 模板，以及 MiniMax 的任务列表（会显示整个 MiniMax 账号的任务）。这些请直接使用 MiniMax。
 - 所有接口都拒绝 `callback_url`，请改为查询任务。
 - 图片和音乐生成不是幂等的：客户端重试会重新生成、重新计费。4K 多张图或一首歌可能要好几分钟；图片请求网关最多等到协议超时（默认 600 秒）。
 - MiniMax 只保留 7 天 H3 视频任务，链接会过期，请及时下载。

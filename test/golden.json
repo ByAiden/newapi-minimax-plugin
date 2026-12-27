@@ -1692,6 +1692,46 @@
               "owned_by": "minimax"
             },
             {
+              "id": "speech-2.8-hd-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-2.8-turbo-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-2.6-hd-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-2.6-turbo-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-02-hd-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-02-turbo-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-01-hd-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-01-turbo-native",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
               "id": "speech-2.8-hd",
               "object": "model",
               "owned_by": "minimax"
@@ -1718,6 +1758,16 @@
             },
             {
               "id": "speech-02-turbo",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-01-hd",
+              "object": "model",
+              "owned_by": "minimax"
+            },
+            {
+              "id": "speech-01-turbo",
               "object": "model",
               "owned_by": "minimax"
             },
@@ -6117,6 +6167,1017 @@
         }
       ],
       "expectedError": "Video generation is not available on this channel: its upstr"
+    },
+    {
+      "name": "sync decode",
+      "hook": "native",
+      "member": "speech",
+      "args": [
+        {
+          "method": "POST",
+          "path": "/",
+          "params": {},
+          "query": {},
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "action": "t2a_v2",
+        "model": "speech-01-turbo-native",
+        "originTaskIds": [],
+        "requestBody": {
+          "kind": "speech",
+          "vendorBody": {
+            "model": "speech-01-turbo",
+            "text": "中𠀀 Ω，1😀\n",
+            "voice_setting": {
+              "voice_id": "demo"
+            },
+            "stream": false,
+            "output_format": "hex"
+          }
+        }
+      }
+    },
+    {
+      "name": "async decode",
+      "hook": "native",
+      "member": "longSpeech",
+      "args": [
+        {
+          "method": "POST",
+          "path": "/",
+          "params": {},
+          "query": {},
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "body": {
+            "kind": "json",
+            "value": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          }
+        }
+      ],
+      "expected": {
+        "kind": "submit",
+        "action": "t2a_async_v2",
+        "model": "speech-01-turbo-native",
+        "originTaskIds": [],
+        "requestBody": {
+          "kind": "long_speech",
+          "vendorBody": {
+            "model": "speech-01-turbo",
+            "text": "中𠀀 Ω，1😀\n",
+            "voice_setting": {
+              "voice_id": "demo"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "t2a_v2 reserve",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              },
+              "stream": false,
+              "output_format": "hex"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "characters": 10
+      }
+    },
+    {
+      "name": "t2a_v2 vendor",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              },
+              "stream": false,
+              "output_format": "hex"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://api.minimaxi.com/v1/t2a_v2",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "speech-01-turbo",
+          "text": "中𠀀 Ω，1😀\n",
+          "voice_setting": {
+            "voice_id": "demo"
+          },
+          "stream": false,
+          "output_format": "hex"
+        },
+        "action": "t2a_v2"
+      }
+    },
+    {
+      "name": "t2a_v2 gateway",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              },
+              "stream": false,
+              "output_format": "hex"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://gateway.example",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://gateway.example/byaiden_minimax/v1/t2a_v2",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "test-key"
+        },
+        "body": {
+          "model": "speech-01-turbo",
+          "text": "中𠀀 Ω，1😀\n",
+          "voice_setting": {
+            "voice_id": "demo"
+          },
+          "stream": false,
+          "output_format": "hex"
+        },
+        "action": "t2a_v2"
+      }
+    },
+    {
+      "name": "t2a_async_v2 reserve",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "long_speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "characters": 10
+      }
+    },
+    {
+      "name": "t2a_async_v2 vendor",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "long_speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://api.minimaxi.com/v1/t2a_async_v2",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "speech-01-turbo",
+          "text": "中𠀀 Ω，1😀\n",
+          "voice_setting": {
+            "voice_id": "demo"
+          }
+        },
+        "action": "t2a_async_v2"
+      }
+    },
+    {
+      "name": "t2a_async_v2 gateway",
+      "hook": "buildSubmitRequest",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "long_speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://gateway.example",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "new_api"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "https://gateway.example/byaiden_minimax/v1/t2a_async_v2",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "test-key"
+        },
+        "body": {
+          "model": "speech-01-turbo",
+          "text": "中𠀀 Ω，1😀\n",
+          "voice_setting": {
+            "voice_id": "demo"
+          }
+        },
+        "action": "t2a_async_v2"
+      }
+    },
+    {
+      "name": "sync audio",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              },
+              "stream": false,
+              "output_format": "hex"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        },
+        {
+          "body": {
+            "data": {
+              "audio": "616263",
+              "status": 2
+            },
+            "extra_info": {
+              "usage_characters": 8
+            },
+            "trace_id": "hidden"
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "task_public",
+        "taskData": {
+          "data": {
+            "audio": "616263",
+            "status": 2
+          },
+          "extra_info": {
+            "usage_characters": 8
+          },
+          "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+          }
+        },
+        "immediate": {
+          "status": "SUCCESS",
+          "progress": "100%"
+        }
+      }
+    },
+    {
+      "name": "sync actual",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              },
+              "stream": false,
+              "output_format": "hex"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "data": {
+            "audio": "616263",
+            "status": 2
+          },
+          "extra_info": {
+            "usage_characters": 8
+          },
+          "trace_id": "hidden"
+        }
+      ],
+      "expected": {
+        "characters": 8
+      }
+    },
+    {
+      "name": "sync presenter",
+      "hook": "native",
+      "member": "speechResult",
+      "args": [
+        {},
+        {
+          "data": {
+            "data": {
+              "audio": "616263",
+              "status": 2
+            },
+            "extra_info": {
+              "usage_characters": 8
+            },
+            "trace_id": "hidden"
+          }
+        }
+      ],
+      "expected": {
+        "data": {
+          "audio": "616263",
+          "status": 2
+        },
+        "extra_info": {
+          "usage_characters": 8
+        },
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        }
+      }
+    },
+    {
+      "name": "async create",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "long_speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        },
+        {
+          "body": {
+            "task_id": "9123456789012345678",
+            "file_id": "9123456789012345679",
+            "status": "Success",
+            "usage_characters": 7
+          }
+        }
+      ],
+      "expected": {
+        "taskId": "9123456789012345678",
+        "taskData": {
+          "usage_characters": 7
+        },
+        "state": {
+          "usage_characters": 7,
+          "expectedFile": "9123456789012345679"
+        }
+      }
+    },
+    {
+      "name": "async presenter",
+      "hook": "native",
+      "member": "speechCreated",
+      "args": [
+        {},
+        {
+          "task_id": "task_public",
+          "action": "t2a_async_v2",
+          "status": "SUCCESS",
+          "data": {
+            "usage_characters": 7
+          }
+        }
+      ],
+      "expected": {
+        "task_id": "task_public",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        },
+        "usage_characters": 7
+      }
+    },
+    {
+      "name": "async query",
+      "hook": "buildQueryRequest",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        }
+      ],
+      "expected": {
+        "method": "GET",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Authorization": "Bearer test-key"
+        },
+        "url": "https://api.minimaxi.com/v1/query/t2a_async_query_v2?task_id=9123456789012345678"
+      }
+    },
+    {
+      "name": "speech Processing",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        },
+        {
+          "task_id": "9123456789012345678",
+          "file_id": "9123456789012345679",
+          "status": "Processing"
+        }
+      ],
+      "expected": {
+        "status": "IN_PROGRESS",
+        "progress": "50%"
+      }
+    },
+    {
+      "name": "speech Failed",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        },
+        {
+          "task_id": "9123456789012345678",
+          "file_id": "9123456789012345679",
+          "status": "Failed"
+        }
+      ],
+      "expected": {
+        "status": "FAILURE",
+        "reason": "speech synthesis failed"
+      }
+    },
+    {
+      "name": "speech Expired",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        },
+        {
+          "task_id": "9123456789012345678",
+          "file_id": "9123456789012345679",
+          "status": "Expired"
+        }
+      ],
+      "expected": {
+        "status": "FAILURE",
+        "reason": "speech synthesis failed"
+      }
+    },
+    {
+      "name": "speech Success",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        },
+        {
+          "task_id": "9123456789012345678",
+          "file_id": "9123456789012345679",
+          "status": "Success"
+        }
+      ],
+      "expected": {
+        "status": "SUCCESS",
+        "progress": "100%",
+        "state": {
+          "file": "9123456789012345679",
+          "usage_characters": 7
+        }
+      }
+    },
+    {
+      "name": "speech Other",
+      "hook": "parseTaskResult",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        },
+        {
+          "task_id": "9123456789012345678",
+          "file_id": "9123456789012345679",
+          "status": "Other"
+        }
+      ],
+      "expected": {
+        "status": "UNKNOWN"
+      }
+    },
+    {
+      "name": "async settlement",
+      "hook": "extractUsageOnComplete",
+      "args": [
+        {
+          "taskId": "9123456789012345678",
+          "publicTaskId": "task_public",
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "state": {
+            "usage_characters": 7
+          }
+        },
+        {
+          "status": "SUCCESS"
+        },
+        {
+          "task_id": "9123456789012345678",
+          "file_id": "9123456789012345679",
+          "status": "Success"
+        }
+      ],
+      "expected": {
+        "characters": 7
+      }
+    },
+    {
+      "name": "archive",
+      "hook": "listArtifacts",
+      "args": [
+        {
+          "task_id": "task_public",
+          "action": "t2a_async_v2",
+          "status": "SUCCESS",
+          "data": {
+            "task_id": "9123456789012345678",
+            "file_id": "9123456789012345679",
+            "status": "Success"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "key": "archive",
+          "type": "file",
+          "mimeType": "application/zip"
+        }
+      ]
+    },
+    {
+      "name": "async status",
+      "hook": "native",
+      "member": "speechStatus",
+      "args": [
+        {},
+        {
+          "task_id": "task_public",
+          "action": "t2a_async_v2",
+          "status": "SUCCESS",
+          "data": {
+            "task_id": "9123456789012345678",
+            "file_id": "9123456789012345679",
+            "status": "Success"
+          }
+        }
+      ],
+      "expected": {
+        "task_id": "task_public",
+        "status": "Success",
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        },
+        "file_id": "task_public"
+      }
+    },
+    {
+      "name": "gateway archive",
+      "hook": "native",
+      "member": "legacyFile",
+      "args": [
+        {
+          "artifacts": {
+            "archive": {
+              "url": "https://gateway.example/archive"
+            }
+          }
+        },
+        {
+          "task_id": "task_public",
+          "action": "t2a_async_v2",
+          "status": "SUCCESS",
+          "data": {
+            "task_id": "9123456789012345678",
+            "file_id": "9123456789012345679",
+            "status": "Success"
+          }
+        }
+      ],
+      "expected": {
+        "file": {
+          "file_id": "task_public",
+          "filename": "task_public.zip",
+          "purpose": "t2a_async",
+          "download_url": "https://gateway.example/archive"
+        },
+        "base_resp": {
+          "status_code": 0,
+          "status_msg": "success"
+        }
+      }
+    },
+    {
+      "name": "no arbitrary file",
+      "hook": "buildContentRequest",
+      "args": [
+        {
+          "artifactKey": "archive",
+          "data": {
+            "task_id": "9123456789012345678",
+            "file_id": "9123456789012345679",
+            "status": "Success"
+          }
+        }
+      ],
+      "expectedError": "invalid or unsafe speech identifier"
+    },
+    {
+      "name": "unsafe identifier",
+      "hook": "parseSubmitResponse",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "long_speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        },
+        {
+          "body": {
+            "task_id": 9007199254740992
+          }
+        }
+      ],
+      "expectedError": "invalid or unsafe speech identifier"
+    },
+    {
+      "name": "no callbacks",
+      "hook": "extractUsage",
+      "args": [
+        {
+          "requestBody": {
+            "kind": "long_speech",
+            "vendorBody": {
+              "model": "speech-01-turbo",
+              "text": "中𠀀 Ω，1😀\n",
+              "voice_setting": {
+                "voice_id": "demo"
+              },
+              "callback_url": "https://callback.example"
+            }
+          },
+          "requestHeaders": {
+            "Content-Type": "application/json",
+            "Accept": ""
+          },
+          "action": "t2a_async_v2",
+          "model": "speech-01-turbo-native",
+          "upstreamModel": "speech-01-turbo-native",
+          "baseUrl": "https://api.minimaxi.com",
+          "apiKey": "test-key",
+          "authHeader": "test-key",
+          "upstream": {
+            "kind": "vendor"
+          },
+          "config": {},
+          "files": [],
+          "publicTaskId": "task_public"
+        }
+      ],
+      "expectedError": "callback_url is not supported; query the task instead"
     }
   ]
 }

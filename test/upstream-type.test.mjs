@@ -53,7 +53,7 @@ const videoIntent = (model, value) => protocols.openai_video.decodeRequest(jsonC
 // ---------------------------------------------------------------------------
 // The setting
 
-test("the upstream type setting has xAI's shape with MiniMax as the default", () => {
+test("the upstream type setting defaults to MiniMax", () => {
   const setting = meta.channelConfig.properties.upstreamType;
   assert.equal(setting.type, "string");
   assert.deepEqual(setting.enum, ["minimax", "openai"]);

@@ -83,11 +83,15 @@ export const IMAGE_MODELS = ["MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"];
 // H3-Image-Context-IR serves MiniMax-H3-Image only.
 const IMAGE_PROMPT_MODEL = "MiniMax-H3-Image";
 export const MUSIC_MODELS = ["music-3.0", "music-2.6", "music-cover"];
-export const SPEECH_MODELS = ["speech-2.8-hd", "speech-2.8-turbo", "speech-2.6-hd", "speech-2.6-turbo", "speech-02-hd", "speech-02-turbo"];
+export const SPEECH_MODELS = ["speech-2.8-hd", "speech-2.8-turbo", "speech-2.6-hd", "speech-2.6-turbo", "speech-02-hd", "speech-02-turbo", "speech-01-hd", "speech-01-turbo"];
+export const TTS_MODELS = SPEECH_MODELS.map(function (name) { return name + "-native"; });
+export const TTS_SCHEMA = {
+  characters: { type: "number", unit: "count", description: { en: "Billable speech character", zh: "语音计费字符" } },
+};
 export const TRANSCRIPTION_MODELS = ["asr-1.0"];
 
 // Models served by the task part (each has a usage profile).
-export const TASK_MODELS = VIDEO_MODELS.concat([CONTEXT_IR_MODEL, REGENERATION_MODEL], IMAGE_MODELS, MUSIC_MODELS, LEGACY_VIDEO_MODELS);
+export const TASK_MODELS = VIDEO_MODELS.concat([CONTEXT_IR_MODEL, REGENERATION_MODEL], IMAGE_MODELS, MUSIC_MODELS, LEGACY_VIDEO_MODELS, TTS_MODELS);
 // Models the vendor's /v1/models leaves out; Fetch models adds them.
 export const MEDIA_MODELS = TASK_MODELS.concat(SPEECH_MODELS, TRANSCRIPTION_MODELS);
 export const MODEL_IDS = TEXT_MODELS.concat(MEDIA_MODELS);
@@ -261,10 +265,9 @@ export const meta = {
     "en": "MiniMax text, speech, transcription, video, H3-Image and music on one channel",
     "zh": "一个渠道接入 MiniMax 文本、语音合成、语音识别、视频、H3-Image 图片与音乐"
   },
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": {
-    "name": "ByAiden",
-    "url": "https://github.com/ByAiden"
+    "name": "MiniMax plugin maintainers"
   },
   "website": "https://platform.minimax.io/docs/api-reference/api-overview",
   "baseUrl": "https://api.minimaxi.com",
@@ -301,12 +304,22 @@ export const meta = {
     "I2V-01",
     "I2V-01-Director",
     "I2V-01-live",
+    "speech-2.8-hd-native",
+    "speech-2.8-turbo-native",
+    "speech-2.6-hd-native",
+    "speech-2.6-turbo-native",
+    "speech-02-hd-native",
+    "speech-02-turbo-native",
+    "speech-01-hd-native",
+    "speech-01-turbo-native",
     "speech-2.8-hd",
     "speech-2.8-turbo",
     "speech-2.6-hd",
     "speech-2.6-turbo",
     "speech-02-hd",
     "speech-02-turbo",
+    "speech-01-hd",
+    "speech-01-turbo",
     "asr-1.0"
   ],
   "fetchMode": "per_task",
@@ -416,6 +429,14 @@ export const meta = {
         "zh": "音乐单曲单价"
       }
     },
+    "characters": {
+      "type": "number",
+      "unit": "count",
+      "description": {
+        "en": "Billable speech character",
+        "zh": "语音计费字符"
+      }
+    },
     "video_mode": {
       "enum": [
         "standard",
@@ -453,6 +474,7 @@ export const meta = {
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
         "music_tracks": 0,
+        "characters": 0,
         "video_mode": "standard"
       }
     },
@@ -471,6 +493,7 @@ export const meta = {
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
         "music_tracks": 0,
+        "characters": 0,
         "video_mode": "standard"
       }
     },
@@ -489,6 +512,7 @@ export const meta = {
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
         "music_tracks": 0,
+        "characters": 0,
         "video_mode": "standard"
       }
     },
@@ -507,6 +531,7 @@ export const meta = {
         "context_ir_input_tokens": 5664,
         "context_ir_output_tokens": 3426,
         "music_tracks": 0,
+        "characters": 0,
         "video_mode": "standard"
       }
     },
@@ -525,6 +550,7 @@ export const meta = {
         "context_ir_input_tokens": 0,
         "context_ir_output_tokens": 0,
         "music_tracks": 1,
+        "characters": 0,
         "video_mode": "standard"
       }
     }
@@ -1535,9 +1561,97 @@ export const meta = {
           }
         }
       ]
+    },
+    {
+      "models": [
+        "speech-2.8-hd-native",
+        "speech-2.8-turbo-native",
+        "speech-2.6-hd-native",
+        "speech-2.6-turbo-native",
+        "speech-02-hd-native",
+        "speech-02-turbo-native",
+        "speech-01-hd-native",
+        "speech-01-turbo-native"
+      ],
+      "schema": {
+        "characters": {
+          "type": "number",
+          "unit": "count",
+          "description": {
+            "en": "Billable speech character",
+            "zh": "语音计费字符"
+          }
+        }
+      },
+      "examples": [
+        {
+          "label": "A中",
+          "facts": {
+            "characters": 3
+          }
+        }
+      ]
     }
   ],
   "routes": [
+    {
+      "method": "GET",
+      "path": "/v1/query/t2a_async_query_v2",
+      "type": "query",
+      "taskIdParam": "task_id",
+      "render": "speechStatus"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/t2a_async_v2",
+      "type": "submit",
+      "decode": "longSpeech",
+      "render": "speechCreated",
+      "models": [
+        "speech-2.8-hd",
+        "speech-2.8-turbo",
+        "speech-2.6-hd",
+        "speech-2.6-turbo",
+        "speech-02-hd",
+        "speech-02-turbo",
+        "speech-01-hd",
+        "speech-01-turbo",
+        "speech-2.8-hd-native",
+        "speech-2.8-turbo-native",
+        "speech-2.6-hd-native",
+        "speech-2.6-turbo-native",
+        "speech-02-hd-native",
+        "speech-02-turbo-native",
+        "speech-01-hd-native",
+        "speech-01-turbo-native"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/t2a_v2",
+      "type": "submit",
+      "decode": "speech",
+      "render": "speechResult",
+      "models": [
+        "speech-2.8-hd",
+        "speech-2.8-turbo",
+        "speech-2.6-hd",
+        "speech-2.6-turbo",
+        "speech-02-hd",
+        "speech-02-turbo",
+        "speech-01-hd",
+        "speech-01-turbo",
+        "speech-2.8-hd-native",
+        "speech-2.8-turbo-native",
+        "speech-2.6-hd-native",
+        "speech-2.6-turbo-native",
+        "speech-02-hd-native",
+        "speech-02-turbo-native",
+        "speech-01-hd-native",
+        "speech-01-turbo-native"
+      ],
+      "retainResult": false
+    },
     {
       "method": "POST",
       "path": "/v2/video_generation",
@@ -2877,6 +2991,8 @@ function mediaUsageOnSubmit(ctx, body) {
 }
 
 export function buildQueryRequest(ctx) {
+  if (taskKind(ctx) === "long_speech") return { method: "GET", headers: jsonHeaders(ctx),
+    url: apiRoot(ctx) + "/v1/query/t2a_async_query_v2?task_id=" + speechId(ctx.taskId, viaGateway(ctx)) };
   // Polling carries no relay info; the host fills these identities from the
   // persisted task properties.
   if (legacyTask(ctx)) {
@@ -2894,6 +3010,7 @@ export function buildQueryRequest(ctx) {
 }
 
 export function parseTaskResult(ctx, body) {
+  if (taskKind(ctx) === "long_speech") return speechPoll(ctx, body);
   const apiError = h3APIError(body);
   if (apiError) {
     if (apiError.statusCode === 408 || apiError.statusCode === 429 || apiError.statusCode >= 500) throw new Error(apiError.message);
@@ -2937,6 +3054,7 @@ function hasVideo(ctx) {
 
 export function listArtifacts(task) {
   if (task.status !== "SUCCESS") return [];
+  if (taskKind(task) === "long_speech") return legacyFileId(task.data) ? [{ key: "archive", type: "file", mimeType: "application/zip" }] : [];
   return hasVideo(task) || legacyFileId(task.data) ? [{ key: "video", type: "video", mimeType: "video/mp4" }] : [];
 }
 
@@ -3217,8 +3335,82 @@ const ACTION_KINDS = {
   h3_context_ir: "context_ir",
   video_regeneration: "regeneration",
   image_prompt: "image_prompt",
+  t2a_async_v2: "long_speech",
+  t2a_v2: "speech",
   music_generation: "music",
 };
+
+// Count Unicode scalar values, with one extra unit per Han ideograph.
+function speechUnits(text) {
+  let total = 0;
+  for (const ch of text) {
+    const c = ch.codePointAt(0);
+    total += c === 0x3007 || (c >= 0x3400 && c <= 0x4dbf) || (c >= 0x4e00 && c <= 0x9fff) ||
+      (c >= 0xf900 && c <= 0xfaff) || (c >= 0x20000 && c <= 0x2ee5f) ||
+      (c >= 0x2f800 && c <= 0x2fa1f) || (c >= 0x30000 && c <= 0x3347f) ? 2 : 1;
+  }
+  return total;
+}
+
+const TTS_FIELDS = ["model", "text", "voice_setting", "audio_setting", "pronunciation_dict", "language_boost", "voice_modify"];
+
+function checkSpeech(body, long) {
+  refuseCallback(body);
+  onlyFields(body, long ? TTS_FIELDS.concat(["aigc_watermark"]) : TTS_FIELDS.concat(["stream", "output_format", "timbre_weights", "text_normalization_mode", "subtitle_enable"]));
+  if (!SPEECH_MODELS.includes(body.model)) fail("unsupported speech model");
+  if (typeof body.text !== "string" || !body.text.trim() || (long ? speechUnits(body.text) > 100000 : Array.from(body.text).length >= 10000)) fail("invalid speech text length");
+  if ((long || own(body, "voice_setting")) && !plainObject(body.voice_setting)) fail("invalid voice_setting");
+  if ((own(body, "stream") && body.stream !== false) || (own(body, "output_format") && body.output_format !== "hex") ||
+      (own(body, "subtitle_enable") && body.subtitle_enable !== false)) fail("only non-streaming hex speech is supported");
+}
+
+function speechInput(ctx) {
+  const body = ctx.requestBody.vendorBody;
+  checkSpeech(body, taskKind(ctx) === "long_speech");
+  if (relayMode(ctx) || ctx.model !== body.model + "-native") fail("invalid speech channel or model");
+  return body;
+}
+
+function speechIntent(ctx) {
+  const body = jsonBody(ctx);
+  checkSpeech(body);
+  const model = body.model + "-native";
+  return { kind: "submit", action: "t2a_v2", model: model, originTaskIds: [],
+    requestBody: { kind: "speech", vendorBody: Object.assign({}, body, { stream: false, output_format: "hex" }) } };
+}
+
+function speechFacts(body) {
+  const n = body && (body.extra_info || body).usage_characters;
+  return Number.isSafeInteger(n) && n >= 0 && n <= 100000 ? { characters: n } : null;
+}
+
+// Never round an upstream identifier into a different task or file.
+function speechId(id, gateway) {
+  if (typeof id === "number" && Number.isSafeInteger(id) && id > 0) return String(id);
+  if (typeof id === "string" && (gateway ? /^[A-Za-z0-9_-]{1,128}$/ : /^[1-9][0-9]{0,18}$/).test(id)) return id;
+  fail("invalid or unsafe speech identifier");
+}
+
+function speechPoll(ctx, body) {
+  const status = body && body.status;
+  if (body && body.base_resp && [1002, 1039].includes(Number(body.base_resp.status_code))) fail("retry speech query");
+  if (baseRespError(body) || status === "Expired" || status === "Failed") return { status: "FAILURE", reason: "speech synthesis failed" };
+  if (status === "Processing") return { status: "IN_PROGRESS", progress: "50%" };
+  if (status !== "Success") return { status: "UNKNOWN" };
+  const file = speechId(body.file_id, viaGateway(ctx));
+  const expected = viaGateway(ctx) ? ctx.taskId : ctx.state && ctx.state.expectedFile;
+  if ((expected && expected !== file) || (body.task_id != null && speechId(body.task_id, viaGateway(ctx)) !== ctx.taskId)) fail("speech task mismatch");
+  const facts = speechFacts(body) || speechFacts(ctx.state);
+  return { status: "SUCCESS", progress: "100%", state: { file: file, usage_characters: facts ? facts.characters : null } };
+}
+
+function speechReply(body) {
+  const audio = body && body.data && body.data.audio;
+  if (!body || baseRespError(body) || typeof audio !== "string" || !audio || audio.length % 2 || /[^0-9a-f]/i.test(audio)) fail("invalid speech response");
+  const facts = speechFacts(body);
+  return { data: { audio: body.data.audio, status: 2 }, extra_info: facts ? { usage_characters: facts.characters } : {},
+    base_resp: { status_code: 0, status_msg: "success" } };
+}
 
 function taskKind(ctx) {
   const req = plainObject(ctx && ctx.requestBody);
@@ -3527,6 +3719,34 @@ export const native = Object.assign({}, mediaNative, {
     return { kind: "submit", model: model, action: "image_prompt", requestBody: { kind: "image_prompt", model: model, promptBody: checked.body } };
   },
   // POST /v1/music_generation
+  longSpeech: function (ctx) {
+    const body = jsonBody(ctx);
+    checkSpeech(body, true);
+    return { kind: "submit", action: "t2a_async_v2", model: body.model + "-native", originTaskIds: [],
+      requestBody: { kind: "long_speech", vendorBody: body } };
+  },
+  speechCreated: function (ctx, task) {
+    const view = taskView(task);
+    const out = { task_id: view.task_id, base_resp: { status_code: 0, status_msg: "success" } };
+    const facts = speechFacts(view.data);
+    if (facts) out.usage_characters = facts.characters;
+    return out;
+  },
+  speechStatus: function (ctx, task) {
+    const view = taskView(task);
+    const reply = { task_id: view.task_id, status: "Processing", base_resp: { status_code: 0, status_msg: "success" } };
+    if (view.status === "FAILURE") reply.status = "Failed";
+    if (view.status === "SUCCESS") {
+      if (!legacyFileId(view.data) || (ctx.artifacts && ctx.artifacts.video)) fail("artifact_not_found");
+      reply.status = "Success";
+      reply.file_id = view.task_id;
+      const facts = speechFacts(view.data);
+      if (facts) reply.usage_characters = facts.characters;
+    }
+    return reply;
+  },
+  speech: speechIntent,
+  speechResult: function (ctx, task) { return speechReply(taskView(task).data); },
   createMusic: function (ctx) {
     const body = jsonBody(ctx);
     const model = body.model.trim();
@@ -3545,6 +3765,7 @@ export const native = Object.assign({}, mediaNative, {
   // GET /v1/query/video_generation?task_id=: MiniMax's query reply under the
   // gateway's task id, which is also the file id /v1/files/retrieve takes.
   legacyTaskStatus: function (ctx, task) {
+    if (ctx && ctx.artifacts && ctx.artifacts.archive) fail("artifact_not_found");
     const view = taskView(task);
     const data = plainObject(view.data) || {};
     if (h3QueryTask(data)) fail("artifact_not_found");
@@ -3566,6 +3787,12 @@ export const native = Object.assign({}, mediaNative, {
   legacyFile: function (ctx, task) {
     const view = taskView(task);
     if (view.status !== "SUCCESS" || !legacyFileId(view.data)) fail("artifact_not_found");
+    const archive = ctx && ctx.artifacts && ctx.artifacts.archive;
+    if (archive || view.action === "t2a_async_v2") {
+      const zip = { file_id: view.task_id, filename: view.task_id + ".zip", purpose: "t2a_async" };
+      if (archive && archive.url) zip.download_url = archive.url;
+      return { file: zip, base_resp: { status_code: 0, status_msg: "success" } };
+    }
     const file = { file_id: view.task_id, filename: view.task_id + ".mp4", purpose: "video_generation" };
     if (Number(view.finished_at) > 0) file.created_at = Number(view.finished_at);
     const artifact = ctx && plainObject(ctx.artifacts) ? plainObject(ctx.artifacts.video) : null;
@@ -3631,6 +3858,10 @@ function relaySubmitRequest(ctx) {
 }
 
 export function buildSubmitRequest(ctx) {
+  if (taskKind(ctx) === "long_speech") return { method: "POST", url: apiRoot(ctx) + "/v1/t2a_async_v2", headers: jsonHeaders(ctx),
+    body: speechInput(ctx), action: "t2a_async_v2" };
+  if (taskKind(ctx) === "speech") return { method: "POST", url: apiRoot(ctx) + "/v1/t2a_v2", headers: jsonHeaders(ctx),
+    body: speechInput(ctx), action: "t2a_v2" };
   if (relayMode(ctx)) return relaySubmitRequest(ctx);
   const req = ctx.requestBody || {};
   const kind = taskKind(ctx);
@@ -3688,6 +3919,15 @@ function immediate(ctx, body, url) {
 }
 
 export function parseSubmitResponse(ctx, resp) {
+  if (taskKind(ctx) === "long_speech") {
+    if (baseRespError(resp.body)) fail("speech submission failed");
+    const facts = speechFacts(resp.body);
+    const data = facts ? { usage_characters: facts.characters } : {};
+    const state = Object.assign({}, data);
+    if (resp.body.file_id) state.expectedFile = speechId(resp.body.file_id, viaGateway(ctx));
+    return { taskId: speechId(resp.body.task_id, viaGateway(ctx)), taskData: data, state: state };
+  }
+  if (taskKind(ctx) === "speech") return immediate(ctx, speechReply(resp.body));
   const body = resp.body || {};
   const kind = taskKind(ctx);
   if (kind === "cancel") {
@@ -3725,6 +3965,7 @@ export function parseSubmitResponse(ctx, resp) {
 }
 
 export function extractUsage(ctx) {
+  if (["speech", "long_speech"].includes(taskKind(ctx))) return ctx.usagePurpose === "billing_ratios" ? null : { characters: speechUnits(speechInput(ctx).text) };
   const req = ctx.requestBody || {};
   const kind = taskKind(ctx);
   // Refused before anything is reserved.
@@ -3764,6 +4005,8 @@ export function extractUsageOnSubmit(ctx, body) {
 }
 
 export function extractUsageOnComplete(task, taskResult, body) {
+  if (taskKind(task) === "long_speech") return !body ? null : speechFacts(body) || speechFacts(taskResult && taskResult.plugin_state) || speechFacts(task.state);
+  if (taskKind(task) === "speech") return speechFacts(body);
   const kind = taskKind(task);
   if (kind === "cancel") return null;
   if (kind === "image_prompt") return imagePromptUsage(body);
@@ -3796,6 +4039,16 @@ function legacyContentRequest(ctx, fileId) {
 // stored one when the query fails, or the other gateway's artifact endpoint.
 export function buildContentRequest(ctx) {
   const method = (ctx.clientRequest && ctx.clientRequest.method) || "GET";
+  if (ctx.artifactKey === "archive") {
+    // Only the host's successful poll can populate private state.
+    const file = speechId(ctx.state && ctx.state.file, viaGateway(ctx));
+    if (!viaGateway(ctx)) return legacyContentRequest(ctx, file);
+    const middle = speechId(ctx.upstreamTaskId, true);
+    if (middle !== file) fail("artifact_not_found");
+    return { method: method, url: relayRoot(ctx) + "/v1/tasks/" + middle + "/artifacts/archive/content",
+      headers: { Authorization: bearer(ctx) } };
+  }
+  if (ctx.state && ctx.state.file) fail("artifact_not_found");
   if (ctx.artifactKey !== "video") fail("artifact_not_found");
   if (viaGateway(ctx)) {
     if (!trimmed(ctx.upstreamTaskId)) fail("artifact_not_found");
@@ -4091,6 +4344,7 @@ function relayTranscriptionRequest(request, model) {
 
 export function convertRequest(ctx, request) {
   const model = trimmed(request && request.model) || trimmed(request && request.body && request.body.model);
+  if (ctx.path === SPEECH_PATH && TTS_MODELS.includes(model)) fail("use the official speech model on this route, without -native");
   if (!model) fail("model is required");
   if (upstreamType(ctx) === "openai") {
     if (ctx.path === SPEECH_PATH) return relaySpeechRequest(request, model);

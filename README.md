@@ -53,7 +53,7 @@ On a relay channel:
 | --- | --- | --- |
 | Chat Completions, Responses | `/v1/chat/completions`, `/v1/responses`, unchanged, streaming included | the usage the relay reports |
 | Anthropic Messages | `/v1/messages`, unchanged (the relay must serve it) | the usage the relay reports |
-| Speech | `/v1/audio/speech` with the client's body as sent (MiniMax's `metadata` options and the default voice are not applied); `stream_format: "sse"` passes the relay's events on | characters of `input`, as on MiniMax |
+| Speech | `/v1/audio/speech` with the client's body as sent (MiniMax's `metadata` options and the default voice are not applied); `stream_format: "sse"` passes the relay's events on | Host audio usage |
 | Transcription | `/v1/audio/transcriptions` with the client's form as sent | the audio seconds the relay reports (`usage.seconds`, or `duration` in `verbose_json`); without them new-api's own estimate |
 | Image generation (`MiniMax-H3-Image`, `MiniMax-H3-Image-Highspeed`) | `/v1/images/generations` with the request's fields | the relay's OpenAI image usage (input text and image tokens, output tokens) on the same facts and expressions as below; a fact the relay does not report counts each delivered image at the request's estimate |
 | Fetch models | `/v1/models` | the relay's list as it is |
@@ -65,7 +65,7 @@ Model names go out as the channel maps them; nothing is rewritten. Video (OpenAI
 | Kind | Models |
 | --- | --- |
 | Text | `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3`, `MiniMax-M2.7`, `MiniMax-M2.7-highspeed`, `MiniMax-M2.5`, `MiniMax-M2.5-highspeed`, `MiniMax-M2.1`, `MiniMax-M2.1-highspeed`, `MiniMax-M2`, and any other text model added to the channel by name |
-| Speech | `speech-2.8-hd`, `speech-2.8-turbo`, `speech-2.6-hd`, `speech-2.6-turbo`, `speech-02-hd`, `speech-02-turbo` |
+| Speech | `speech-2.8-hd`, `speech-2.8-turbo`, `speech-2.6-hd`, `speech-2.6-turbo`, `speech-02-hd`, `speech-01-hd`, `speech-02-turbo`, `speech-01-turbo` |
 | Transcription | `asr-1.0` |
 | Video | `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite`, `MiniMax-H3-Max`; international site only: `MiniMax-H3-Max-Turbo`, `MiniMax-H3-MG`, `MiniMax-H3-NC` |
 | Legacy video | `MiniMax-Hailuo-2.3`, `MiniMax-Hailuo-2.3-Fast`, `MiniMax-Hailuo-02`, `T2V-01`, `T2V-01-Director`, `I2V-01`, `I2V-01-Director`, `I2V-01-live` |
@@ -78,13 +78,16 @@ Model names go out as the channel maps them; nothing is rewritten. Video (OpenAI
 | --- | --- |
 | `POST /v1/chat/completions`, `POST /v1/responses`, `POST /v1/messages` | text |
 | `POST /v1/audio/speech` | speech |
+| `POST /v1/t2a_v2` | Synchronous hex audio |
+| `POST /v1/t2a_async_v2` | Long text submission |
+| `GET /v1/query/t2a_async_query_v2?task_id={id}` | Poll by gateway task ID |
 | `POST /v1/audio/transcriptions` | transcription |
 | `POST /v1/videos`, `GET /v1/videos/{id}`, `GET /v1/videos/{id}/content` | video and legacy video |
 | `POST /v1/responses` | video and legacy video (as a video task, see below) |
 | `POST /v2/video_generation` | video, MiniMax's own body |
 | `POST /v1/video_generation` | legacy video, MiniMax's own body |
 | `GET /v1/query/video_generation?task_id={id}` | legacy video tasks |
-| `GET /v1/files/retrieve?file_id={id}` | the video of a finished legacy video task |
+| `GET /v1/files/retrieve?file_id={id}` | Gateway download link for a completed legacy video or speech ZIP |
 | `GET /v2/query/video_generation/{id}` | every video (not legacy), Context-IR and regeneration task |
 | `DELETE /v2/video_generation/{id}` | cancel or delete a video, Context-IR or regeneration task |
 | `POST /v2/h3_context_ir` | `MiniMax-H3-Context-IR` (or `MiniMax-H3`) |
@@ -100,6 +103,10 @@ Every MiniMax path is also served under `/byaiden_minimax/...` (MiniMax's own im
 Text requests go to `/v1/chat/completions`, `/v1/responses` and `/anthropic/v1/messages` on the channel host, unchanged: MiniMax options such as `reasoning_effort`, `output_config` or tools reach MiniMax as sent, and new-api bills the usage MiniMax reports. `POST /v1/responses` with a video model makes a video (as in 1.x); any other model is a text request.
 
 ### Speech and transcription
+
+Use a MiniMax channel for native speech. Client and upstream both use the official name, for example `{"model":"speech-2.8-hd","text":"Hello A","voice_setting":{"voice_id":"female-chengshu"}}`. Sync accepts fewer than 10,000 Unicode code points and returns non-streaming hex in `data.audio`. Async requires `voice_setting` and inline `text` up to 100,000 billable characters. File inputs, callbacks and synchronous subtitle links are rejected.
+
+Poll with the gateway `task_id` until `Success`. Send the returned `file_id` (the same gateway task ID) to the file route. Only the task owner can obtain the signed gateway URL. Keep it private and download promptly. MiniMax specifies a nine-hour upstream URL lifetime. Gateway signatures can expire sooner. Alternatively use Bearer authentication on `GET /v1/tasks/{id}/artifacts/archive/content`. `Failed` includes expiry. Upstreams must encode identifiers beyond the JavaScript safe integer range as decimal strings. Potentially rounded numbers are rejected.
 
 Speech: `input` (under 10,000 characters), `voice` (a MiniMax voice ID; OpenAI voice names use the default voice), `response_format` (`mp3` default, `wav`, `pcm`, `flac`, `opus`), `speed` (0.5 to 2.0), and in `metadata` the MiniMax options `vol`, `pitch`, `emotion`, `text_normalization`, `latex_read`, `sample_rate`, `bitrate`, `channel`, `force_cbr`, `language_boost`, `pronunciation_dict`, `voice_modify`, `timbre_weights`, `text_normalization_mode`. The plugin asks MiniMax for its audio stream and returns the audio bytes; `stream_format: "sse"` returns OpenAI `speech.audio.delta` events instead. `instructions` is refused (MiniMax has no such field; use `metadata.emotion`).
 
@@ -151,23 +158,27 @@ Prompt enhancement (`POST /v1/h3_image_context_ir`, `MiniMax-H3-Image` only): `p
 
 The expressions below use MiniMax's China site list prices as plain CNY numbers, for sites that sell 1 USD of quota for 1 CNY. If your site bills in real USD, divide each expression by your rate (for example `/ 7`). Multiply by your margin as needed. Check MiniMax's current prices first.
 
-Text, speech and transcription are billed by new-api as ordinary requests; their expressions give the price per million units:
+Text, OpenAI speech and transcription are billed by new-api as ordinary requests; their expressions give the price per million units:
 
 | Model | Expression | Units |
 | --- | --- | --- |
 | `MiniMax-M4` | `tier("base", p * 5 + c * 20 + cr * 0.3)` | tokens |
 | `MiniMax-M3.1-Flash` | `tier("base", p * 1 + c * 4 + cr * 0.1)` | tokens |
 | `MiniMax-M3` | `tier("base", p * 2.1 + c * 8.4 + cr * 0.42)` | tokens (MiniMax doubles the price above 512K input tokens) |
-| `speech-2.8-hd`, `speech-2.6-hd`, `speech-02-hd` | `tier("base", p * 700)` | characters of `input` |
-| `speech-2.8-turbo`, `speech-2.6-turbo`, `speech-02-turbo` | `tier("base", p * 400)` | characters of `input` |
+| `speech-2.8-hd`, `speech-2.6-hd`, `speech-02-hd`, `speech-01-hd` | `tier("base", p * 700)` | OpenAI speech `p` |
+| `speech-2.8-turbo`, `speech-2.6-turbo`, `speech-02-turbo`, `speech-01-turbo` | `tier("base", p * 400)` | OpenAI speech `p` |
 | `asr-1.0` | `tier("base", p * 694.44)` | seconds of audio, rounded up |
 
-MiniMax lists speech at CNY 3.5 (hd) and 2.0 (turbo) per 10,000 characters and counts a Chinese character as two; new-api counts every character once, so `p * 700` and `p * 400` cover Chinese text, and half of that matches text without Chinese characters. Transcription is CNY 2.5 per hour; the plugin reports the billed seconds as the request's tokens. For the other text models use MiniMax's price list.
+For ordinary OpenAI audio the host estimates `p` from input code points and cannot settle MiniMax character usage. SSE uses reported `usage_characters` when present in the final event. The existing `p * 700` and `p * 400` approximate all-Han binary audio. Mixed text varies and SSE with actual usage costs twice the China list price at those rates. For SSE-only traffic with reported usage use `p * 350` and `p * 200` in China. Transcription costs CNY 2.5 per hour and reports seconds.
+
+Sync and async native speech share separate `-native` task prices. Add these names and set model-level expressions on both gateways. No model mapping is needed. Prices can sync via `/api/pricing`. Bind the plugin to type 60 outside and type 61 in the middle. Keep existing OpenAI prices. Reserve two units per Han character and one per other code point including punctuation, spaces and line breaks. Final `usage_characters` takes precedence over creation usage, falling back to the reservation. China HD / Turbo costs CNY 3.50 / 2 per 10,000 characters. International HD / Turbo costs USD 100 / 60 per million. Additional charges such as first voice use are excluded.
 
 Video, Context-IR, regeneration, images and music are billed as tasks from these usage facts. The submission reserves the requested amount and settles on the usage MiniMax reports. Use the expression billing mode:
 
 | Model | Expression (CNY list price numbers) |
 | --- | --- |
+| `speech-2.8-hd-native`, `speech-2.6-hd-native`, `speech-02-hd-native`, `speech-01-hd-native` | `tier("base", u("characters") * 0.00035)` |
+| `speech-2.8-turbo-native`, `speech-2.6-turbo-native`, `speech-02-turbo-native`, `speech-01-turbo-native` | `tier("base", u("characters") * 0.0002)` |
 | `MiniMax-H3` | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.8 + u("input_video_seconds") * 0.8 + u("billable_input_images") * 0.2) : tier("768P", u("seconds") * 0.5 + u("input_video_seconds") * 0.5 + u("billable_input_images") * 0.2)` |
 | `MiniMax-H3-Highspeed` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.4 + u("input_video_seconds") * 0.4 + u("billable_input_images") * 0.2) : tier("480P", u("seconds") * 0.26 + u("input_video_seconds") * 0.26 + u("billable_input_images") * 0.2)` |
 | `MiniMax-H3-Lite` | `u("resolution") == "768P" ? tier("768P", u("seconds") * 0.26 + u("input_video_seconds") * 0.26 + u("billable_input_images") * 0.13) : tier("480P", u("seconds") * 0.16 + u("input_video_seconds") * 0.16 + u("billable_input_images") * 0.13)` |
@@ -186,6 +197,8 @@ The following USD prices apply to `https://api.minimax.io`. Upgrade both gateway
 
 | Model | Expression (USD list prices, international site) |
 | --- | --- |
+| `speech-2.8-hd-native`, `speech-2.6-hd-native`, `speech-02-hd-native`, `speech-01-hd-native` | `tier("base", u("characters") * 0.0001)` |
+| `speech-2.8-turbo-native`, `speech-2.6-turbo-native`, `speech-02-turbo-native`, `speech-01-turbo-native` | `tier("base", u("characters") * 0.00006)` |
 | `MiniMax-H3` with `480P` | `u("resolution") == "2K" ? tier("2K", u("seconds") * 0.13 + u("input_video_seconds") * 0.13 + u("billable_input_images") * 0.04) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.08 + u("billable_input_images") * 0.04) : tier("480P", u("seconds") * 0.038 + u("input_video_seconds") * 0.038 + u("billable_input_images") * 0.04)` |
 | `MiniMax-H3-Max` | `u("resolution") == "1080P" ? tier("1080P", u("seconds") * 0.16 + u("input_video_seconds") * 0.143 + u("billable_input_images") * 0.074) : u("resolution") == "768P" ? tier("768P", u("seconds") * 0.08 + u("input_video_seconds") * 0.143 + u("billable_input_images") * 0.074) : tier("480P", u("seconds") * 0.05 + u("input_video_seconds") * 0.0553 + u("billable_input_images") * 0.074)` |
 | `MiniMax-H3-Max-Turbo` | `u("video_mode") == "reference" && u("resolution") == "1080P" ? tier("1080P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" && u("resolution") == "768P" ? tier("768P reference", u("seconds") * 0.08 + u("input_video_seconds") * 0.12 + u("billable_input_images") * 0.06) : u("video_mode") == "reference" && u("resolution") == "480P" ? tier("480P reference", u("seconds") * 0.05 + u("input_video_seconds") * 0.04 + u("billable_input_images") * 0.06) : u("video_mode") == "standard" && u("resolution") == "1080P" ? tier("1080P", u("seconds") * 0.08 + u("billable_input_images") * 0.06) : u("video_mode") == "standard" && u("resolution") == "768P" ? tier("768P", u("seconds") * 0.04 + u("billable_input_images") * 0.06) : tier("480P", u("seconds") * 0.025 + u("billable_input_images") * 0.06)` |
@@ -242,16 +255,16 @@ curl -X DELETE https://your-gateway.example/v2/video_generation/TASK_ID \
 
 ## Through another New API gateway
 
-When one gateway (outer) forwards to another (middle) that holds the MiniMax channel, install this plugin on both and give the outer gateway a **New API** channel (type 60) with the middle gateway's address as Base URL, one of its tokens as key, and this plugin picked under upstream task plugins. The outer plugin then sends video, legacy video, Context-IR, regeneration, cancel, image and music requests to the middle gateway's `/byaiden_minimax/...` routes and downloads videos from its `/v1/tasks/{id}/artifacts/video/content`. The middle gateway's replies keep MiniMax's usage, so both gateways settle on the same facts: price the outer gateway with the expressions above at your own margin. Text passes through the New API channel unchanged.
+When one gateway (outer) forwards to another (middle) that holds the MiniMax channel, install this plugin on both and give the outer gateway a **New API** channel (type 60) with the middle gateway's address as Base URL, one of its tokens as key, and this plugin picked under upstream task plugins. The outer plugin then sends native speech, video, legacy video, Context-IR, regeneration, cancel, image and music requests to the middle gateway's `/byaiden_minimax/...` routes and downloads videos from its `/v1/tasks/{id}/artifacts/video/content`. The middle gateway's replies keep MiniMax's usage, so both gateways settle on the same facts: price the outer gateway with the expressions above at your own margin. Text passes through the New API channel unchanged.
 
-new-api's New API channel type does not carry speech or transcription requests ("endpoint not supported"). For those, add an ordinary OpenAI channel on the outer gateway with the middle gateway's address and token and the speech and transcription models.
+The type 60 channel does not carry OpenAI audio requests ("endpoint not supported"). For those, add an ordinary OpenAI channel on the outer gateway with the middle gateway's address and token and the speech and transcription models.
 
 ## Limits
 
 - `MiniMax-H3` makes 4 to 15 seconds at `768P` or `2K` (and `480P` on the international site); `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite` and `MiniMax-H3-NC` 4 to 15 seconds and `MiniMax-H3-Max` and `MiniMax-H3-Max-Turbo` 5 to 15 seconds at `480P` or `768P`, with `1080P` also available for both Max models on the international site. `MiniMax-H3-MG` 4 to 15 seconds at `768P` or `2K`. `MiniMax-H3-Max-Turbo`, `MiniMax-H3-MG`, `MiniMax-H3-NC` and `MiniMax-H3` at `480P` need a channel on the international site; the China site answers them with its own error. Every H3 video model takes up to 9 images, 3 reference videos and 3 reference audio clips, and a request uses either frame images or reference media. `MiniMax-H3-Lite` and `MiniMax-H3-NC` have no adaptive ratio with reference media, so such requests default to `16:9`, as text-only requests do. `prompt` and `ratio` must be strings.
 - Legacy video models take the combinations in the table above and no reference media.
 - An image request makes 1 to 10 images. A `WIDTHxHEIGHT` size covers 655,360 to 20,000,000 pixels with a ratio from 1:3 to 3:1 and cannot be combined with `aspect_ratio` or `area`. Image edits always use prompt enhancement, so `disable_prompt_enhanced` works on text to image only, with a fixed size or `aspect_ratio`. Masks, transparent backgrounds, seeds and streamed image replies are not supported.
-- Not served: WebSocket speech (no WebSocket relay for it), asynchronous long-text speech (its result is an archive in MiniMax's file storage), voice cloning, voice design and voice management (account management rather than generation), file management, lyrics generation and cover preprocessing, video agent templates, and MiniMax's task list (it would show every task of the MiniMax account). Use MiniMax directly for them.
+- Not served: WebSocket speech (no WebSocket relay for it), voice cloning, voice design and voice management (account management rather than generation), file management, lyrics generation and cover preprocessing, video agent templates, and MiniMax's task list (it would show every task of the MiniMax account). Use MiniMax directly for them.
 - `callback_url` is refused on every endpoint; poll the task instead.
 - Image and music generation are not idempotent: a client retry generates and bills again. A large 4K image batch or a song can take minutes; the gateway waits up to its protocol timeout (600 seconds by default) for images.
 - MiniMax keeps H3 video tasks for 7 days and its links expire; download results promptly.
